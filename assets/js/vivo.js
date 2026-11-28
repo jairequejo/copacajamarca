@@ -1,5 +1,6 @@
 import { supabase } from './supabase.js';
 import { normalizeLiveMatch, liveResultText, liveScoreSummary, isRecentLiveMatch } from './vivo-model.js?v=1';
+import { activeTournamentId } from './eliminatorias-data.js?v=4';
 const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const matchesList = document.getElementById('matchesList');
@@ -134,14 +135,17 @@ async function fetchAndRender(isSilent = false) {
     }
 
     try {
+        const tournamentId = await activeTournamentId();
         const [regular, knockout] = await Promise.all([
             supabase
                 .from('partidos')
                 .select('id, fecha_hora, lugar, cancha, categoria, jornada, goles_local, goles_visitante, estado, equipo_local:equipos!partidos_equipo_local_id_fkey(nombre), equipo_visitante:equipos!partidos_equipo_visitante_id_fkey(nombre)')
+                .eq('torneo_id', tournamentId)
                 .order('fecha_hora', { ascending: true }),
             supabase
                 .from('eliminatorias_partidos')
                 .select('id, fecha_hora, cancha, categoria, fase, goles_local, goles_visitante, penales_local, penales_visitante, estado, updated_at, equipo_local:equipos!eliminatorias_partidos_equipo_local_id_fkey(nombre), equipo_visitante:equipos!eliminatorias_partidos_equipo_visitante_id_fkey(nombre)')
+                .eq('torneo_id', tournamentId)
                 .order('fecha_hora', { ascending: true })
         ]);
 

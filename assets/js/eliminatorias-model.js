@@ -4,7 +4,7 @@ const rank = (a, b) => Number(b.pts) - Number(a.pts) || Number(b.dg) - Number(a.
 const team = (row, seed) => row ? { id: row.equipo_id, name: row.equipo, logo: row.logo_url, seed } : { name: seed, seed, pending: true };
 
 // Current edition explicitly configured for the existing tournament until SQL metadata is installed.
-export const CURRENT_EDITION = Object.freeze({stage:'Clausura',year:2026});
+export const CURRENT_EDITION = Object.freeze({stage:'Regional',year:2026});
 export function tournamentEdition(matches) {
   const editions=new Map();
   for(const match of matches) {

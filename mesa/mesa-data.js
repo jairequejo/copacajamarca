@@ -10,10 +10,11 @@ export function normalizeMesaMatch(match, knockout = false) {
     fase_label:PHASES[match.fase] || match.fase, reclamo:match.reclamo ?? null };
 }
 
-async function readMatches(client, table, fields) {
+async function readMatches(client, table, fields, tournamentId) {
   const rows = [];
   for (let start = 0; ; start += 500) {
     const { data, error } = await client.from(table).select(fields)
+      .eq('torneo_id', tournamentId)
       .neq('estado', 'OFICIAL')
       .order('fecha_hora', { ascending:true, nullsFirst:false }).order('id')
       .range(start, start + 499);
@@ -25,14 +26,16 @@ async function readMatches(client, table, fields) {
 
 export async function loadMesaMatches(client) {
   let needsMigration = false;
+  const { data: tournament, error: tournamentError } = await client.from('view_torneo_activo').select('id').single();
+  if (tournamentError) throw tournamentError;
   const [regular, knockout] = await Promise.allSettled([
-    readMatches(client, 'partidos', GROUP_FIELDS),
+    readMatches(client, 'partidos', GROUP_FIELDS, tournament.id),
     (async () => {
-      try { return await readMatches(client, 'eliminatorias_partidos', KO_FIELDS); }
+      try { return await readMatches(client, 'eliminatorias_partidos', KO_FIELDS, tournament.id); }
       catch (error) {
         if (error.code !== '42703' || !String(error.message).includes('reclamo')) throw error;
         needsMigration = true;
-        return readMatches(client, 'eliminatorias_partidos', KO_FIELDS.replace(',reclamo', ''));
+        return readMatches(client, 'eliminatorias_partidos', KO_FIELDS.replace(',reclamo', ''), tournament.id);
       }
     })(),
   ]);

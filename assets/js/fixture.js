@@ -1,8 +1,8 @@
 import { supabase } from './supabase.js';
-import { buildKnockout, isFinished, advanceKnockout } from './eliminatorias-model.js?v=6';
+import { buildKnockout, isFinished, advanceKnockout } from './eliminatorias-model.js?v=7';
 import { renderKnockout } from './eliminatorias.js?v=35';
-import { loadKnockoutResults, tournamentFor, loadMatchesWithMetadata } from './eliminatorias-data.js?v=3';
-import { fixtureCategoryTabs, fixtureGroupKey, resolveFixtureSelection } from './fixture-navigation.js?v=1';
+import { loadKnockoutResults, tournamentFor, loadMatchesWithMetadata } from './eliminatorias-data.js?v=4';
+import { fixtureCategoryTabs, fixtureGroupKey, resolveFixtureSelection } from './fixture-navigation.js?v=2';
 
 // ═══════════════════════════════════════════════════════════
 // ESTADO

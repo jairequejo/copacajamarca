@@ -1,5 +1,5 @@
 import { supabase } from '../assets/js/supabase.js';
-import { loadMesaMatches, saveMesaMatch, mesaError } from './mesa-data.js?v=2';
+import { loadMesaMatches, saveMesaMatch, mesaError } from './mesa-data.js?v=3';
 
 document.addEventListener('DOMContentLoaded', () => {
   const loginView = document.getElementById('login-view');

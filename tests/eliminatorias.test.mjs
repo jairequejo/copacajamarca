@@ -129,8 +129,8 @@ test('Banner celebrates a completed final winner and handles result corrections'
 });
 
 import { tournamentEdition } from '../assets/js/eliminatorias-model.js';
-test('Edition defaults to the explicitly configured Clausura 2026 before metadata installation',()=>{
-  assert.deepEqual(tournamentEdition(games),{stage:'Clausura',year:2026});
+test('Edition defaults to the active Regional 2026 before metadata installation',()=>{
+  assert.deepEqual(tournamentEdition(games),{stage:'Regional',year:2026});
 });
 test('Edition uses category-specific database metadata and refuses conflicting editions',()=>{
   const next=games.map(m=>({...m,etapa:'Apertura',temporada:2027}));

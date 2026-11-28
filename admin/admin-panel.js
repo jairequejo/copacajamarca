@@ -30,7 +30,7 @@ const TITLES = {
   boleteria: ["Boletería", "Consulta ventas y administra el ingreso."],
   fichas: ["Fichas PDF", "Documentos oficiales de los equipos."],
 };
-import { loadPanelMatches } from "./panel-data.js?v=3";
+import { loadPanelMatches } from "./panel-data.js?v=4";
 const PHASES = {
   SF1: "Semifinal 1",
   SF2: "Semifinal 2",

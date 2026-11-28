@@ -1,6 +1,7 @@
 import { supabase } from '../assets/js/supabase.js';
-import { initAdminPanel } from './admin-panel.js?v=6';
-import { initKnockoutAdmin } from './eliminatorias-admin.js?v=35';
+import { activeTournamentId } from '../assets/js/eliminatorias-data.js?v=4';
+import { initAdminPanel } from './admin-panel.js?v=7';
+import { initKnockoutAdmin } from './eliminatorias-admin.js?v=36';
 import { initFichasPendientes } from './fichas-pendientes.js?v=1';
 import { initAppSettings } from './app-update.js?v=1';
 import { loadCarnetPeople, carnetPersonName, carnetFileName } from './carnets-data.js?v=1';
@@ -124,10 +125,12 @@ document.addEventListener('DOMContentLoaded', () => {
     listaProgramacion.innerHTML = '<p>Buscando partidos...</p>';
     btnGuardarProgramacion.style.display = 'none';
 
+    const tournamentId = await activeTournamentId();
     const { data, error } = await supabase
       .from('partidos')
       .select(`id, categoria, equipo_local:equipos!partidos_equipo_local_id_fkey(nombre), equipo_visitante:equipos!partidos_equipo_visitante_id_fkey(nombre), cancha, lugar, fecha_hora`)
       .eq('jornada', jornada)
+      .eq('torneo_id', tournamentId)
       .eq('estado', 'PROGRAMADO');
 
     if (error) {
@@ -173,6 +176,7 @@ document.addEventListener('DOMContentLoaded', () => {
               <option value="">Seleccionar...</option>
               <option value="Grass Sintético El Golazo" ${p.lugar === 'Grass Sintético El Golazo' ? 'selected' : ''}>Grass Sintético El Golazo</option>
               <option value="Grass Sintético Yecilu" ${p.lugar === 'Grass Sintético Yecilu' ? 'selected' : ''}>Grass Sintético Yecilu</option>
+              <option value="Grass Sintético El Bosque" ${p.lugar === 'Grass Sintético El Bosque' ? 'selected' : ''}>Grass Sintético El Bosque</option>
               <option value="Estadio Héroes de San Ramón" ${p.lugar === 'Estadio Héroes de San Ramón' ? 'selected' : ''}>Estadio Héroes de San Ramón</option>
             </select>
           </div>
@@ -270,6 +274,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     const payload = {
+      torneo_id: await activeTournamentId(),
       equipo_local_id: locId,
       equipo_visitante_id: visId,
       categoria: cat,
@@ -480,7 +485,8 @@ document.addEventListener('DOMContentLoaded', () => {
       });
 
       // 3. Insertar partidos
-      const { error } = await supabase.from('partidos').insert(payload);
+      const tournamentId = await activeTournamentId();
+      const { error } = await supabase.from('partidos').insert(payload.map(p => ({ ...p, torneo_id: tournamentId, etapa: 'Regional', temporada: 2026 })));
       if (error) throw new Error(error.message);
 
       showToast(`¡Se importaron ${payload.length} partidos correctamente!`);

@@ -6,12 +6,13 @@ const GROUP_FIELDS =
 const KNOCKOUT_FIELDS =
   "id,torneo_id,categoria,fase,updated_at,estado,goles_local,goles_visitante,penales_local,penales_visitante,reclamo,fecha_hora,cancha,equipo_local_id,equipo_visitante_id," +
   TEAMS.replaceAll("partidos_equipo_", "eliminatorias_partidos_equipo_");
-async function readAll(client, table, fields) {
+async function readAll(client, table, fields, tournamentId) {
   const rows = [];
   for (let start = 0; ; start += 500) {
     const { data, error } = await client
       .from(table)
       .select(fields)
+      .eq('torneo_id', tournamentId)
       .order("id")
       .range(start, start + 499);
     if (error) throw error;
@@ -20,14 +21,16 @@ async function readAll(client, table, fields) {
   }
 }
 export async function loadPanelMatches(client) {
-  const matches = await readAll(client, "partidos", GROUP_FIELDS);
+  const { data: tournament, error: tournamentError } = await client.from('view_torneo_activo').select('id').single();
+  if (tournamentError) throw tournamentError;
+  const matches = await readAll(client, "partidos", GROUP_FIELDS, tournament.id);
   let knockoutWarning = "";
   try {
     let knockout;
-    try { knockout = await readAll(client, "eliminatorias_partidos", KNOCKOUT_FIELDS); }
+    try { knockout = await readAll(client, "eliminatorias_partidos", KNOCKOUT_FIELDS, tournament.id); }
     catch (error) {
       if (error.code !== '42703' || !String(error.message).includes('reclamo')) throw error;
-      knockout = await readAll(client, "eliminatorias_partidos", KNOCKOUT_FIELDS.replace(',reclamo', ''));
+      knockout = await readAll(client, "eliminatorias_partidos", KNOCKOUT_FIELDS.replace(',reclamo', ''), tournament.id);
       knockoutWarning = 'Eliminatorias sin soporte de reclamos: falta aplicar la actualización SQL de Mesa.';
     }
     matches.push(...knockout.map((m) => ({ ...m, origen: "eliminatorias" })));

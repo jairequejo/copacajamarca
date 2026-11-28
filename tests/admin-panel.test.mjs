@@ -24,6 +24,12 @@ function matchClient(
         select() {
           return q;
         },
+        single() {
+          return { data: { id: 'regional' }, error: null };
+        },
+        eq() {
+          return q;
+        },
         order() {
           return q;
         },

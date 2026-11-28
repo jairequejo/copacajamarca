@@ -1,0 +1,36 @@
+{
+  "campeonato": "Copa Cajamarca · Etapa Regional 2026",
+  "etapa": "Regional",
+  "temporada": 2026,
+  "fecha": "2026-11-28",
+  "zona_horaria": "America/Lima",
+  "lugar": "Grass Sintético El Bosque",
+  "direccion": "Avenida Moyococha cuadra 1",
+  "jornada": 1,
+  "participantes": {
+    "2014": ["CHICOS DEL BARRIO", "U CAJAMARCA", "FC ESTUDIANTES"],
+    "2015": ["FC ESTUDIANTES", "SPORT REYES", "PEDRO NOLASCO", "ATLETICO JUNIOR"],
+    "2016": ["JR STARS", "CHICOS DEL BARRIO", "SPORT REYES", "PEDRO NOLASCO"],
+    "2018": ["JV CAJAMARCA", "PEDRO NOLASCO", "SAINTHORE"],
+    "2020": ["SAINTHORE", "PEDRO NOLASCO", "ATLETICO JUNIOR"]
+  },
+  "partidos": [
+    { "hora": "09:00", "duracion_min": 40, "categoria": "2016", "local": "JR STARS", "visitante": "CHICOS DEL BARRIO" },
+    { "hora": "09:40", "duracion_min": 35, "categoria": "2015", "local": "FC ESTUDIANTES", "visitante": "SPORT REYES" },
+    { "hora": "10:15", "duracion_min": 40, "categoria": "2016", "local": "JR STARS", "visitante": "PEDRO NOLASCO" },
+    { "hora": "10:55", "duracion_min": 35, "categoria": "2015", "local": "FC ESTUDIANTES", "visitante": "PEDRO NOLASCO" },
+    { "hora": "11:30", "duracion_min": 40, "categoria": "2016", "local": "SPORT REYES", "visitante": "CHICOS DEL BARRIO" },
+    { "hora": "12:10", "duracion_min": 35, "categoria": "2015", "local": "ATLETICO JUNIOR", "visitante": "PEDRO NOLASCO" },
+    { "hora": "12:45", "duracion_min": 40, "categoria": "2016", "local": "SPORT REYES", "visitante": "PEDRO NOLASCO" },
+    { "hora": "13:25", "duracion_min": 40, "categoria": "2015", "local": "ATLETICO JUNIOR", "visitante": "SPORT REYES" },
+    { "hora": "14:05", "duracion_min": 40, "categoria": "2020", "local": "SAINTHORE", "visitante": "PEDRO NOLASCO" },
+    { "hora": "14:45", "duracion_min": 40, "categoria": "2018", "local": "JV CAJAMARCA", "visitante": "PEDRO NOLASCO" },
+    { "hora": "15:25", "duracion_min": 40, "categoria": "2020", "local": "SAINTHORE", "visitante": "ATLETICO JUNIOR" },
+    { "hora": "16:05", "duracion_min": 40, "categoria": "2018", "local": "SAINTHORE", "visitante": "PEDRO NOLASCO" },
+    { "hora": "16:45", "duracion_min": 40, "categoria": "2020", "local": "ATLETICO JUNIOR", "visitante": "PEDRO NOLASCO" },
+    { "hora": "17:25", "duracion_min": 40, "categoria": "2018", "local": "JV CAJAMARCA", "visitante": "SAINTHORE" },
+    { "hora": "18:05", "duracion_min": 40, "categoria": "2014", "local": "CHICOS DEL BARRIO", "visitante": "U CAJAMARCA" },
+    { "hora": "18:45", "duracion_min": 40, "categoria": "2014", "local": "U CAJAMARCA", "visitante": "FC ESTUDIANTES" },
+    { "hora": "19:25", "duracion_min": 40, "categoria": "2014", "local": "CHICOS DEL BARRIO", "visitante": "FC ESTUDIANTES" }
+  ]
+}

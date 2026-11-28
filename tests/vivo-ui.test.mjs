@@ -8,13 +8,13 @@ test('Live cards actually render penalties, winner emphasis and the corrected wi
   const knockout={id:'semi',estado:'EN_REVISION',categoria:'2014',fase:'SF1',goles_local:1,goles_visitante:1,
     penales_local:4,penales_visitante:3,fecha_hora:'2020-01-01T10:00:00Z',updated_at:new Date().toISOString(),equipo_local:{nombre:'Local <Club>'},equipo_visitante:{nombre:'Visitante'}};
   let selectedFields;
-  const client={from(table){return {select(fields){if(table==='eliminatorias_partidos')selectedFields=fields;return this;},
+  const client={from(table){return {select(fields){if(table==='eliminatorias_partidos')selectedFields=fields;return this;},eq(){return this;},
     order:async()=>({data:table==='eliminatorias_partidos'?[{...knockout}]:[],error:null})};}};
   const html=await readFile('vivo/index.html','utf8');
   const source=(await readFile('assets/js/vivo.js','utf8')).replace(/^import .*;\n/gm,'');
   const dom=new JSDOM(html,{url:'http://localhost/vivo/',runScripts:'outside-only',pretendToBeVisual:true});
   const {window}=dom,doc=window.document;
-  Object.assign(window,{supabase:client,normalizeLiveMatch,liveResultText,liveScoreSummary,isRecentLiveMatch});
+  Object.assign(window,{supabase:client,normalizeLiveMatch,liveResultText,liveScoreSummary,isRecentLiveMatch,activeTournamentId:async()=> 'regional'});
   let interval;
   window.setInterval=callback=>{interval=callback;return 1;};window.clearInterval=()=>{};
   try {
