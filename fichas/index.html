@@ -472,12 +472,12 @@
       </aside>
       <p class="desktop-login-kicker" hidden>CONTROL DE FICHAS</p>
       <h1 class="login-title">INICIAR SESIÓN</h1>
-      <p class="login-sub">Ingrese su DNI de Delegado o Entrenador</p>
+      <p class="login-sub">Ingrese su DNI de Delegado o Entrenador, o el acceso temporal entregado por la organización</p>
 
       <form id="form-login">
         <div class="dni-grid">
-          <label class="desktop-dni-label" hidden for="dni-input-single">DNI del delegado o entrenador</label>
-          <input type="tel" id="dni-input-single" maxlength="8" pattern="[0-9]{8}" inputmode="numeric" placeholder="ESCRIBE TU DNI" autofocus>
+          <label class="desktop-dni-label" hidden for="dni-input-single">DNI o acceso temporal</label>
+          <input type="tel" id="dni-input-single" maxlength="9" pattern="[0-9]{8,9}" inputmode="numeric" placeholder="DNI O ACCESO TEMPORAL" autofocus>
         </div>
         <input type="hidden" id="dni-input">
         <button type="submit" id="btn-login" class="btn-primary">AUTENTICAR</button>
@@ -545,6 +545,6 @@
   </nav>
 
   <div id="toast"></div>
-  <script type="module" src="fichas.js?v=11"></script>
+  <script type="module" src="fichas.js?v=12"></script>
 </body>
 </html>

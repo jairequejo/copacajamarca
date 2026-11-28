@@ -26,6 +26,7 @@ document.addEventListener('DOMContentLoaded', () => {
   let currentTeam = null;
   let loggedUser = null;
   let currentCat = null;
+  let temporaryMode = false;
 
   const safe = s => String(s ?? '').replace(/[<>"'&]/g, c => ({'<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;','&':'&amp;'}[c]));
 
@@ -43,6 +44,105 @@ document.addEventListener('DOMContentLoaded', () => {
       dniSingle.value = dniSingle.value.replace(/[^0-9]/g, '');
       hiddenDni.value = dniSingle.value;
     });
+  }
+
+  // El acceso temporal muestra solo PDFs ya publicados del torneo activo.
+  // No consulta personas ni enlaza imágenes de documentos de identidad.
+  async function openTemporaryFichas() {
+    btnLogin.textContent = 'CARGANDO...';
+    btnLogin.disabled = true;
+    try {
+      const { data: tournament, error: tournamentError } = await supabase
+        .from('view_torneo_activo').select('id,nombre').single();
+      if (tournamentError) throw tournamentError;
+      const { data: registrations, error: registrationsError } = await supabase
+        .from('inscripciones_equipos').select('equipo_id,categoria').eq('torneo_id', tournament.id);
+      if (registrationsError) throw registrationsError;
+      const ids = [...new Set((registrations || []).map(row => row.equipo_id).filter(Boolean))];
+      const { data: teams, error: teamsError } = ids.length
+        ? await supabase.from('equipos').select('id,nombre,logo_url').in('id', ids)
+        : { data: [], error: null };
+      if (teamsError) throw teamsError;
+
+      const categories = new Map();
+      for (const row of registrations || []) {
+        if (!categories.has(row.equipo_id)) categories.set(row.equipo_id, new Set());
+        categories.get(row.equipo_id).add(row.categoria);
+      }
+
+      temporaryMode = true;
+      loginView.style.display = 'none';
+      dashboardView.style.display = 'block';
+      btnLogout.style.display = 'block';
+      const bottomNav = document.querySelector('.bottom-nav');
+      if (bottomNav) bottomNav.style.display = 'flex';
+      delNombre.textContent = 'ACCESO TEMPORAL';
+      delEquipo.textContent = `${tournament.nombre} · fichas publicadas`;
+      delLogo.src = '../assets/img/logo.png';
+      delLogo.style.display = 'block';
+      searchSection.style.display = 'none';
+      sectionTitle.textContent = 'FICHAS FOTOGRÁFICAS PUBLICADAS';
+      viewEquipos.style.display = 'grid';
+      viewCategorias.style.display = 'none';
+      viewJugadores.style.display = 'none';
+      btnBack.style.display = 'none';
+      currentView = 'equipos';
+      viewEquipos.replaceChildren();
+
+      for (const team of (teams || []).sort((a, b) => a.nombre.localeCompare(b.nombre))) {
+        const card = document.createElement('button');
+        card.type = 'button';
+        card.className = 'grid-card';
+        card.innerHTML = `<img src="${safe(team.logo_url || '../assets/img/logo.png')}" alt="" onerror="this.src='../assets/img/logo.png'"><h4>${safe(team.nombre)}</h4>`;
+        card.addEventListener('click', () => {
+          currentTeam = team;
+          currentView = 'categorias';
+          sectionTitle.textContent = `FICHAS · ${team.nombre}`;
+          btnBack.style.display = 'block';
+          viewEquipos.style.display = 'none';
+          viewCategorias.style.display = 'grid';
+          viewCategorias.replaceChildren();
+          for (const cat of [...(categories.get(team.id) || [])].sort()) {
+            const category = document.createElement('button');
+            category.type = 'button';
+            category.className = 'grid-card';
+            category.innerHTML = `<div style="font-size:3rem;font-family:'Bebas Neue';color:var(--gold)">${safe(cat)}</div><h4>VER FICHA PDF</h4>`;
+            category.addEventListener('click', async () => {
+              currentView = 'jugadores';
+              currentCat = cat;
+              sectionTitle.textContent = `${team.nombre} · ${cat}`;
+              viewCategorias.style.display = 'none';
+              viewJugadores.style.display = 'flex';
+              viewJugadores.textContent = 'Verificando ficha publicada...';
+              const fileName = `${team.id}_${cat}.pdf`;
+              const fichaUrl = `https://uzyqpruqiqubwnqttnwf.supabase.co/storage/v1/object/public/fichas/${encodeURIComponent(fileName)}`;
+              try {
+                const response = await fetch(fichaUrl, { method: 'HEAD' });
+                if (!response.ok) throw new Error('Ficha no publicada');
+                const link = document.createElement('a');
+                link.className = 'btn-ficha-general';
+                link.href = `../fichas/visor.html?v=2&file=${encodeURIComponent(fichaUrl)}`;
+                link.target = '_blank';
+                link.rel = 'noopener';
+                link.textContent = 'VER FICHA FOTOGRÁFICA (PDF)';
+                viewJugadores.replaceChildren(link);
+              } catch {
+                viewJugadores.textContent = 'Aún no se ha publicado la ficha de esta categoría.';
+              }
+            });
+            viewCategorias.appendChild(category);
+          }
+        });
+        viewEquipos.appendChild(card);
+      }
+      if (!teams?.length) viewEquipos.textContent = 'No hay equipos inscritos en el campeonato activo.';
+    } catch (error) {
+      console.error('[Fichas temporales]', error);
+      showToast('No se pudieron cargar las fichas. Intenta nuevamente.');
+    } finally {
+      btnLogin.textContent = 'AUTENTICAR';
+      btnLogin.disabled = false;
+    }
   }
 
   async function buscarResponsable(dni, priorizarQrImpreso) {
@@ -153,8 +253,12 @@ document.addEventListener('DOMContentLoaded', () => {
     document.activeElement.blur();
     
     const dni = hiddenDni.value;
-    if (dni.length !== 8) {
-      showToast('Ingrese un DNI válido de 8 dígitos');
+    if (dni === '000000000') {
+      await openTemporaryFichas();
+      return;
+    }
+    if (!/^\d{8}$/.test(dni)) {
+      showToast('Ingrese un DNI de 8 dígitos o un acceso temporal válido');
       return;
     }
 
@@ -397,7 +501,7 @@ document.addEventListener('DOMContentLoaded', () => {
       currentView = 'equipos';
       sectionTitle.innerText = `EXPLORAR EQUIPOS PARTICIPANTES`;
       btnBack.style.display = 'none';
-      searchSection.style.display = 'block'; // Mostrar buscador al volver a la raiz
+      searchSection.style.display = temporaryMode ? 'none' : 'block'; // El acceso temporal no permite buscar personas.
       viewCategorias.style.display = 'none';
       viewEquipos.style.display = 'grid';
     }
