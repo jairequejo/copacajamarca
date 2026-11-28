@@ -11,7 +11,7 @@ test('Approve groups and knockout from pending list; claim validation and failed
  const base={id:'same',categoria:'2014',estado:'EN_REVISION',goles_local:1,goles_visitante:0,reclamo:'Revisar DNI',equipo_local_id:'a',equipo_visitante_id:'b',equipo_local:{nombre:'A'},equipo_visitante:{nombre:'B'}};
  const groups=[{...base}], knockout=[{...base,torneo_id:'t',fase:'SF1',updated_at:'v1',goles_visitante:1,penales_local:4,penales_visitante:3}];
  let calls=[],failure=false;
- const client={from(table){const q={select:()=>q,order:()=>q,range:async()=>({data:structuredClone(table==='partidos'?groups:knockout),error:null})};return q;},rpc:async(name,args)=>{calls.push({name,args});if(failure)return {error:{message:'Permiso denegado'}};const isKnockout=['aprobar_eliminatoria_admin','guardar_eliminatoria'].includes(name),row=isKnockout?knockout[0]:groups[0];row.estado='OFICIAL';return {data:isKnockout?{...row}:row.id,error:null};}};
+ const client={from(table){const q={select:()=>q,single:async()=>({data:{id:'regional'},error:null}),eq:()=>q,order:()=>q,range:async()=>({data:structuredClone(table==='partidos'?groups:knockout),error:null})};return q;},rpc:async(name,args)=>{calls.push({name,args});if(failure)return {error:{message:'Permiso denegado'}};const isKnockout=['aprobar_eliminatoria_admin','guardar_eliminatoria'].includes(name),row=isKnockout?knockout[0]:groups[0];row.estado='OFICIAL';return {data:isKnockout?{...row}:row.id,error:null};}};
  const dom=new JSDOM(await readFile('admin/index.html','utf8'),{url:'http://localhost/admin/',runScripts:'outside-only',pretendToBeVisual:true});
  const w=dom.window,d=w.document;
  Object.assign(w,{...model,e:model.escapeHTML,loadPanelMatches,approveKnockout,client});

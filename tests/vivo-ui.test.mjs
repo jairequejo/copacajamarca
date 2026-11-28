@@ -11,7 +11,7 @@ test('Live cards actually render penalties, winner emphasis and the corrected wi
   const client={from(table){return {select(fields){if(table==='eliminatorias_partidos')selectedFields=fields;return this;},eq(){return this;},
     order:async()=>({data:table==='eliminatorias_partidos'?[{...knockout}]:[],error:null})};}};
   const html=await readFile('vivo/index.html','utf8');
-  const source=(await readFile('assets/js/vivo.js','utf8')).replace(/^import .*;\n/gm,'');
+  const source=(await readFile('assets/js/vivo.js','utf8')).replace(/^import .*;\r?\n/gm,'');
   const dom=new JSDOM(html,{url:'http://localhost/vivo/',runScripts:'outside-only',pretendToBeVisual:true});
   const {window}=dom,doc=window.document;
   Object.assign(window,{supabase:client,normalizeLiveMatch,liveResultText,liveScoreSummary,isRecentLiveMatch,activeTournamentId:async()=> 'regional'});

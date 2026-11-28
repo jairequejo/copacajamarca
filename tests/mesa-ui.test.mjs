@@ -36,6 +36,7 @@ test('Mesa reopens groups, saves goals and penalties, submits and reopens knocko
       const q={select:()=>q,neq:()=>q,order:()=>q,range:(start,end)=>Promise.resolve({data:rows.filter(r=>r.estado!=='OFICIAL').slice(start,end+1).map(r=>({...r})),error:null}),
         update(p){payload=p;return q;},eq(k,v){conditions.push([k,v]);return q;},is(k,v){conditions.push([k,v]);return q;},
         single:async()=>{
+          if(table==='view_torneo_activo') return {data:{id:'regional'},error:null};
           await tick();
           if(failNext){failNext=false;return {data:null,error:{code:'PGRST116'}};}
           const row=rows.find(r=>conditions.every(([key,value])=>(r[key]??null)===value));
@@ -47,7 +48,7 @@ test('Mesa reopens groups, saves goals and penalties, submits and reopens knocko
     },
   };
   const html=await readFile('mesa/index.html','utf8');
-  const source=(await readFile('mesa/mesa.js','utf8')).replace(/^import .*;\n/gm,'');
+  const source=(await readFile('mesa/mesa.js','utf8')).replace(/^import .*;\r?\n/gm,'');
   const dom=new JSDOM(html,{url:'http://localhost/mesa/',runScripts:'outside-only',pretendToBeVisual:true});
   const {window}=dom, document=window.document;
   Object.assign(window,{supabase:client,loadMesaMatches,saveMesaMatch,mesaError});
