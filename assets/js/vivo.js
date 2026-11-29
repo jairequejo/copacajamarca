@@ -2,6 +2,9 @@ import { supabase } from './supabase.js';
 import { normalizeLiveMatch, liveResultText, liveScoreSummary, isRecentLiveMatch } from './vivo-model.js?v=1';
 import { activeTournamentId } from './eliminatorias-data.js?v=4';
 const escapeHTML = value => String(value ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const sameVenueText = (a, b) => Boolean(a && b) &&
+    String(a).trim().replace(/\s+/g, ' ').toLocaleLowerCase('es-PE') ===
+    String(b).trim().replace(/\s+/g, ' ').toLocaleLowerCase('es-PE');
 
 const matchesList = document.getElementById('matchesList');
 const refreshBar = document.getElementById('refreshBar');
@@ -224,6 +227,17 @@ function updateFilters() {
     const filterCanchaEl = document.getElementById('filterCancha');
     if (filterCanchaEl) filterCanchaEl.innerHTML = canchaData.html;
 
+    // Si ambos campos nombran la misma sede en todos los partidos, un filtro basta.
+    const sameVenue = allMatches.length > 0 && allMatches.every(m => sameVenueText(m.lugar, m.cancha));
+    if (sameVenue && currentFilters.cancha !== 'todos') {
+        if (currentFilters.lugar === 'todos') {
+            currentFilters.lugar = allMatches.find(m => m.cancha === currentFilters.cancha)?.lugar || 'todos';
+        }
+        currentFilters.cancha = 'todos';
+        if (filterLugarEl) filterLugarEl.innerHTML = buildHtml(lugares, currentFilters.lugar).html;
+    }
+    if (filterCanchaEl) filterCanchaEl.closest('.filter-row').style.display = sameVenue ? 'none' : '';
+
     const estados = Array.from(new Set(allMatches.map(m => m.estadoStandard))).sort();
     const estadoData = buildHtml(estados, currentFilters.estado);
     currentFilters.estado = estadoData.activeVal;
@@ -310,10 +324,10 @@ function renderMatches() {
                             <span class="detail-label">Lugar</span>
                             <span class="detail-value">${escapeHTML(match.lugar)}</span>
                         </div>
-                        <div class="detail-cell">
+                        ${match.cancha && !sameVenueText(match.lugar, match.cancha) ? `<div class="detail-cell">
                             <span class="detail-label">Cancha</span>
                             <span class="detail-value">${escapeHTML(match.cancha)}</span>
-                        </div>
+                        </div>` : ''}
                     </div>
                 </div>
             </div>
