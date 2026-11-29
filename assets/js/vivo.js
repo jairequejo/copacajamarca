@@ -13,6 +13,7 @@ const btnDownload = document.getElementById('btnDownload');
 const toast = document.getElementById('toast');
 
 let allMatches = [];
+let sameVenueFields = false;
 let currentFilters = {
     cat: 'todos',
     lugar: 'todos',
@@ -65,7 +66,7 @@ function setupListeners() {
     btnDownload.addEventListener('click', () => {
         const filtered = allMatches.filter(m => {
             const matchCat = currentFilters.cat === 'todos' || m.categoria === currentFilters.cat;
-            const matchLugar = currentFilters.lugar === 'todos' || m.lugar === currentFilters.lugar;
+            const matchLugar = currentFilters.lugar === 'todos' || m.lugar === currentFilters.lugar || (sameVenueFields && m.cancha === currentFilters.lugar);
             const matchCancha = currentFilters.cancha === 'todos' || m.cancha === currentFilters.cancha;
             const matchEstado = currentFilters.estado === 'todos' || m.estadoStandard === currentFilters.estado;
             return matchCat && matchLugar && matchCancha && matchEstado;
@@ -215,7 +216,11 @@ function updateFilters() {
     const filterCatEl = document.getElementById('filterCat');
     if (filterCatEl) filterCatEl.innerHTML = catData.html;
 
-    const lugares = Array.from(new Set(allMatches.map(m => m.lugar))).filter(Boolean).sort();
+    // Algunos partidos solo tienen "cancha"; en ese caso también representa el lugar.
+    sameVenueFields = allMatches.length > 0 && allMatches.every(m =>
+        !m.lugar || !m.cancha || sameVenueText(m.lugar, m.cancha)
+    );
+    const lugares = Array.from(new Set(allMatches.map(m => sameVenueFields ? (m.lugar || m.cancha) : m.lugar))).filter(Boolean).sort();
     const lugarData = buildHtml(lugares, currentFilters.lugar);
     currentFilters.lugar = lugarData.activeVal;
     const filterLugarEl = document.getElementById('filterLugar');
@@ -228,15 +233,15 @@ function updateFilters() {
     if (filterCanchaEl) filterCanchaEl.innerHTML = canchaData.html;
 
     // Si ambos campos nombran la misma sede en todos los partidos, un filtro basta.
-    const sameVenue = allMatches.length > 0 && allMatches.every(m => sameVenueText(m.lugar, m.cancha));
-    if (sameVenue && currentFilters.cancha !== 'todos') {
+    if (sameVenueFields && currentFilters.cancha !== 'todos') {
         if (currentFilters.lugar === 'todos') {
-            currentFilters.lugar = allMatches.find(m => m.cancha === currentFilters.cancha)?.lugar || 'todos';
+            const selectedMatch = allMatches.find(m => m.cancha === currentFilters.cancha);
+            currentFilters.lugar = selectedMatch?.lugar || selectedMatch?.cancha || 'todos';
         }
         currentFilters.cancha = 'todos';
         if (filterLugarEl) filterLugarEl.innerHTML = buildHtml(lugares, currentFilters.lugar).html;
     }
-    if (filterCanchaEl) filterCanchaEl.closest('.filter-row').style.display = sameVenue ? 'none' : '';
+    if (filterCanchaEl) filterCanchaEl.closest('.filter-row').style.display = sameVenueFields ? 'none' : '';
 
     const estados = Array.from(new Set(allMatches.map(m => m.estadoStandard))).sort();
     const estadoData = buildHtml(estados, currentFilters.estado);
@@ -256,7 +261,7 @@ function renderMatches() {
 
     const filtered = allMatches.filter(m => {
         const matchCat = currentFilters.cat === 'todos' || m.categoria === currentFilters.cat;
-        const matchLugar = currentFilters.lugar === 'todos' || m.lugar === currentFilters.lugar;
+        const matchLugar = currentFilters.lugar === 'todos' || m.lugar === currentFilters.lugar || (sameVenueFields && m.cancha === currentFilters.lugar);
         const matchCancha = currentFilters.cancha === 'todos' || m.cancha === currentFilters.cancha;
         const matchEstado = currentFilters.estado === 'todos' || m.estadoStandard === currentFilters.estado;
         return matchCat && matchLugar && matchCancha && matchEstado;
@@ -444,7 +449,7 @@ async function downloadScreenshot(futbolFormat) {
     try {
         const filtered = allMatches.filter(m => {
             const matchCat = currentFilters.cat === 'todos' || m.categoria === currentFilters.cat;
-            const matchLugar = currentFilters.lugar === 'todos' || m.lugar === currentFilters.lugar;
+            const matchLugar = currentFilters.lugar === 'todos' || m.lugar === currentFilters.lugar || (sameVenueFields && m.cancha === currentFilters.lugar);
             const matchCancha = currentFilters.cancha === 'todos' || m.cancha === currentFilters.cancha;
             const matchEstado = currentFilters.estado === 'todos' || m.estadoStandard === currentFilters.estado;
 

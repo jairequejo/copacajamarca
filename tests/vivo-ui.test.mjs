@@ -35,3 +35,28 @@ test('Live cards actually render penalties, winner emphasis and the corrected wi
     assert.equal(doc.querySelector('.match-result-line').textContent,'Ganó Visitante por penales');
   } finally {window.close();}
 });
+
+test('One venue filter covers matches with the same place and pitch, including a missing place',async()=>{
+  const venue='Grass Sintético El Bosque';
+  const date=new Date().toISOString();
+  const base={fecha_hora:date,categoria:'2016',estado:'PROGRAMADO',equipo_local:{nombre:'Local'},equipo_visitante:{nombre:'Visitante'}};
+  const client={from(table){return {select(){return this;},eq(){return this;},order:async()=>({
+    data:table==='partidos'?[{...base,id:'regular',jornada:1,lugar:venue,cancha:venue}]:[{...base,id:'final',fase:'F',cancha:venue}],error:null
+  })};}};
+  const html=await readFile('vivo/index.html','utf8');
+  const source=(await readFile('assets/js/vivo.js','utf8')).replace(/^import .*;\r?\n/gm,'');
+  const dom=new JSDOM(html,{url:'http://localhost/vivo/',runScripts:'outside-only',pretendToBeVisual:true});
+  const {window}=dom,doc=window.document;
+  Object.assign(window,{supabase:client,normalizeLiveMatch,liveResultText,liveScoreSummary,isRecentLiveMatch,activeTournamentId:async()=> 'regional'});
+  window.setInterval=()=>1;window.clearInterval=()=>{};
+  try {
+    window.eval(source);
+    for(let i=0;i<100 && doc.querySelectorAll('.match-card').length!==2;i++) await new Promise(r=>setTimeout(r,5));
+    assert.equal(doc.querySelectorAll('.match-card').length,2);
+    assert.equal(doc.querySelector('#filterCancha').closest('.filter-row').style.display,'none');
+    const venueButton=[...doc.querySelectorAll('#filterLugar .filter-btn')].find(btn=>btn.dataset.filter===venue);
+    assert.ok(venueButton);
+    venueButton.click();
+    assert.equal(doc.querySelectorAll('.match-card').length,2);
+  } finally {window.close();}
+});
