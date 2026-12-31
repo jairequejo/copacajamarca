@@ -14,13 +14,14 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@600;700;800;900&family=Barlow:wght@400;500;600;700&display=swap" rel="stylesheet">
   
+  <link rel="stylesheet" href="../assets/css/theme.css" />
   <style>
         :root {
       --navy: #001a4d;
-      --navy-light: #00287a;
+      --navy-light: #002b75;
       --gold: #ffba00;
       --gold-dark: #f1a200;
-      --gold-light: #ffce4d;
+      --gold-light: #ffba00;
       --red: #d60d0d;
       --bg: #eef2f7;
     }
@@ -93,8 +94,8 @@
 
     #btn-logout {
       background: rgba(255, 0, 0, 0.05);
-      border: 1px solid #ff3333;
-      color: #ff3333;
+      border: 1px solid #d60d0d;
+      color: #d60d0d;
       padding: 8px 16px;
       border-radius: 6px;
       font-family: 'Barlow', sans-serif;
@@ -133,7 +134,7 @@
       border-bottom: 1px solid rgba(255,255,255,0.1); cursor: pointer; transition: background 0.2s;
     }
     .autocomplete-item:hover { background: rgba(255,186,0,0.1); }
-    .autocomplete-img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #e2e8f0; }
+    .autocomplete-img { width: 40px; height: 40px; border-radius: 50%; object-fit: cover; background: #eef2f7; }
     .autocomplete-info h4 { font-family: 'Bebas Neue', sans-serif; font-size: 1.3rem; line-height: 1; margin: 0; color: var(--gold); }
     .autocomplete-info p { font-family: 'Barlow', sans-serif; font-size: 0.85rem; color: rgba(255,255,255,0.7); margin: 0; }
 
@@ -210,7 +211,7 @@
     .bnav-active { color: var(--gold); }
     .bnav-active svg { color: var(--gold); }
     .bnav-live-wrap { position: relative; display: flex; align-items: center; justify-content: center; }
-    .bnav-live-dot { position: absolute; top: -2px; right: -2px; width: 6px; height: 6px; background: #ef4444; border-radius: 50%; box-shadow: 0 0 0 2px var(--navy); animation: pulse 2s infinite; }
+    .bnav-live-dot { position: absolute; top: -2px; right: -2px; width: 6px; height: 6px; background: #d60d0d; border-radius: 50%; box-shadow: 0 0 0 2px var(--navy); animation: pulse 2s infinite; }
     @media (min-width: 1024px) {
       .bottom-nav { display: flex; top: 20px; bottom: auto; left: auto; right: 20px; transform: none; width: auto; border-radius: 12px; padding: 0 20px; height: 56px; box-shadow: 0 6px 24px rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.15); gap: 20px; }
       .bottom-nav .bnav-item { padding: 0; flex-direction: row; gap: 8px; flex: 0 0 auto; }
@@ -422,11 +423,11 @@
       text-transform: uppercase; margin-bottom: 6px; color: #fff; font-size: 1.1rem;
     }
     .form-control {
-      width: 100%; background: #fff; border: 2px solid #cbd5e1; padding: 12px;
+      width: 100%; background: #fff; border: 2px solid #eef2f7; padding: 12px;
       font-family: 'Barlow'; font-weight: 600; font-size: 1rem; color: var(--navy);
       border-radius: 6px; outline: none; transition: border-color 0.2s;
     }
-    .form-control:focus { border-color: var(--gold); background: #f8fafc; }
+    .form-control:focus { border-color: var(--gold); background: #f7fafd; }
     
     .btn-submit {
       background: var(--gold); color: var(--navy); border: none; padding: 16px;
@@ -438,20 +439,22 @@
     .btn-submit:disabled { opacity: 0.7; cursor: not-allowed; }
   </style>
   <link rel="stylesheet" href="../assets/css/sections-desktop.css?v=6" media="(min-width: 992px)" />
+  <link rel="stylesheet" href="../assets/css/secciones.css?v=9" />
+  <link rel="stylesheet" href="../assets/css/fichas.css?v=1" />
 </head>
 <body class="page-fichas page-internal">
 
   <header class="site-header">
     <div class="header-inner">
       <div class="header-left">
-        <a href="/"><img src="../assets/img/logo.png" alt="Copa Cajamarca" class="header-logo"></a>
+        <a href="/"><img src="../assets/img/sello-112.webp" alt="Copa Cajamarca, inicio" class="header-logo"></a>
         <div>
           <div class="header-title-sup">Copa Cajamarca</div>
           <div class="header-title-main">CONTROL DE FICHAS</div>
         </div>
       </div>
-      <button id="btn-logout">SALIR</button>
-      <a class="section-contact" hidden href="https://wa.me/51954408584" target="_blank" rel="noopener noreferrer">Contáctanos <span aria-hidden="true">↗</span></a>
+      <button id="btn-logout">Salir</button>
+      <a class="section-contact" hidden href="https://wa.me/51954408584" target="_blank" rel="noopener noreferrer">Contáctanos</a>
     </div>
   </header>
   <div class="page-bar section-page-bar" hidden>
@@ -467,22 +470,22 @@
       <img src="../assets/img/logo.png" alt="Logo" class="login-logo">
       <aside class="fichas-intro" hidden>
         <span class="fichas-eyebrow">COPA CAJAMARCA</span>
-        <h2>TU EQUIPO.<br><span>TU CAMPEONATO.</span></h2>
+        <h2>Tu equipo.<br><span>Tu campeonato.</span></h2>
         <p>El espacio de delegados y entrenadores<br>para seguir a su equipo dentro del torneo.</p>
       </aside>
       <p class="desktop-login-kicker" hidden>CONTROL DE FICHAS</p>
-      <h1 class="login-title">INICIAR SESIÓN</h1>
-      <p class="login-sub">Ingrese su DNI de Delegado o Entrenador, o el acceso temporal entregado por la organización</p>
+      <h1 class="login-title">Iniciar sesión</h1>
+      <p class="login-sub">Para delegados y entrenadores. Ingresa con tu DNI o con el acceso temporal que te dio la organización.</p>
 
       <form id="form-login">
         <div class="dni-grid">
           <label class="desktop-dni-label" hidden for="dni-input-single">DNI o acceso temporal</label>
-          <input type="tel" id="dni-input-single" maxlength="9" pattern="[0-9]{8,9}" inputmode="numeric" placeholder="DNI O ACCESO TEMPORAL" autofocus>
+          <input type="tel" id="dni-input-single" maxlength="9" pattern="[0-9]{8,9}" inputmode="numeric" placeholder="Escribe tu número" autofocus>
         </div>
         <input type="hidden" id="dni-input">
-        <button type="submit" id="btn-login" class="btn-primary">AUTENTICAR</button>
+        <button type="submit" id="btn-login" class="btn-primary">Ingresar</button>
       </form>
-      <p class="desktop-login-help" hidden>¿Necesitas ayuda para ingresar?<a href="https://wa.me/51954408584" target="_blank" rel="noopener noreferrer">Contacta a la organización ↗</a></p>
+      <p class="desktop-login-help" hidden>¿Necesitas ayuda para ingresar?<a href="https://wa.me/51954408584" target="_blank" rel="noopener noreferrer">Contacta a la organización</a></p>
     </div>
 
     <!-- DASHBOARD -->
@@ -501,14 +504,14 @@
           <div class="search-icon">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
           </div>
-          <input type="text" id="search-input" placeholder="BUSCAR JUGADOR...">
+          <input type="text" id="search-input" placeholder="Buscar jugador">
         </div>
         <div id="search-results" style="display: none;"></div>
       </div>
 
       <div class="nav-bar">
-        <button id="btn-back" class="btn-back">VOLVER</button>
-        <div class="section-title" id="section-title">EXPLORAR EQUIPOS PARTICIPANTES</div>
+        <button id="btn-back" class="btn-back">Volver</button>
+        <div class="section-title" id="section-title">Equipos participantes</div>
       </div>
 
       <div id="view-equipos" class="grid-container"></div>
@@ -521,17 +524,17 @@
 
   
 
-  <nav class="bottom-nav" aria-label="Navegación principal" style="display: none;">
+  <nav class="bottom-nav" aria-label="Navegación principal">
     <a href="/" class="bnav-item">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/><polyline points="9 21 9 12 15 12 15 21"/></svg>
       <span>Inicio</span>
     </a>
-    <a href="/vivo/" class="bnav-item bnav-live">
+    <a href="/vivo/" class="bnav-item solo-vivo bnav-live">
       <span class="bnav-live-wrap">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg>
         <span class="bnav-live-dot"></span>
       </span>
-      <span>En Vivo</span>
+      <span>En vivo</span>
     </a>
     <a href="/fixture/" class="bnav-item">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
@@ -545,6 +548,7 @@
   </nav>
 
   <div id="toast"></div>
-  <script type="module" src="fichas.js?v=12"></script>
+  <script type="module" src="fichas.js?v=13"></script>
+  <script type="module" src="../assets/js/en-vivo.js?v=1"></script>
 </body>
 </html>

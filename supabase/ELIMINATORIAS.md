@@ -30,8 +30,10 @@ cada 30 segundos y al volver a la pestaña. Reabrir o corregir una semifinal rec
 el cuadro y evita atribuir resultados a un cruce que ya no corresponde.
 
 Las categorías sin todos los enfrentamientos de grupos terminados conservan
-casillas por definir. Un empate en puntos/DG/GF pendiente de resolver bloquea los
-clasificados. No se oficializan resultados de prueba en el proyecto real.
+casillas por definir. Si puntos, DG y GF empatan, la clasificación usa los
+enfrentamientos directos oficiales entre los equipos empatados. Si faltan esos
+partidos o el empate persiste, bloquea los clasificados. No se oficializan
+resultados de prueba en el proyecto real.
 
 Correcciones: si ya existe una final o tercer puesto guardado, retirarlos desde el
 admin antes de modificar el resultado de una semifinal. El servidor impide cruces

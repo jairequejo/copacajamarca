@@ -19,9 +19,10 @@
   <link rel="stylesheet" href="../assets/css/styles.css?v=3" />
   <link rel="stylesheet" href="../assets/css/desktop.css?v=3" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js" defer></script>
-  <script type="module" src="../assets/js/vivo.js?v=7" defer></script>
+  <script type="module" src="../assets/js/vivo.js?v=9" defer></script>
   <link rel="stylesheet" href="../assets/css/sections-desktop.css?v=6" media="(min-width: 992px)" />
   <link rel="stylesheet" href="../assets/css/vivo-results.css?v=1" />
+  <link rel="stylesheet" href="../assets/css/secciones.css?v=9" />
 </head>
 <body class="page-vivo page-internal">
   <!-- Precarga Anton para uso en canvas -->
@@ -29,20 +30,20 @@
 
   <header class="site-header">
     <div class="header-inner">
-      <a href="/"><img src="../assets/img/logo.png" alt="Copa Cajamarca" class="logo" onerror="this.style.display='none'" /></a>
+      <a href="/"><img src="../assets/img/sello-112.webp" alt="Copa Cajamarca, inicio" class="logo" onerror="this.style.display='none'" /></a>
       <div class="header-text">
         <span class="header-sup">Campeonato de Menores ·</span>
-        <h1 class="header-title">Copa Cajamarca</h1>
+        <span class="header-title">Copa Cajamarca</span>
       </div>
-      <a class="section-contact" hidden href="https://wa.me/51954408584" target="_blank" rel="noopener noreferrer">Contáctanos <span aria-hidden="true">↗</span></a>
+      <a class="section-contact" hidden href="https://wa.me/51954408584" target="_blank" rel="noopener noreferrer">Contáctanos</a>
     </div>
   </header>
   <div class="page-bar">
     <div class="page-bar-inner">
-      <div class="page-bar-title">
+      <h1 class="page-bar-title">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg>
         Partidos en vivo
-      </div>
+      </h1>
       <p class="section-description" hidden>Marcadores y detalles de los partidos del campeonato.</p>
       <div class="live-pill" hidden>
         <span class="pulse-dot"></span>
@@ -100,7 +101,7 @@
       </svg>
       <span>Inicio</span>
     </a>
-    <a href="/vivo/" class="bnav-item bnav-live bnav-active" aria-current="page">
+    <a href="/vivo/" class="bnav-item solo-vivo bnav-live bnav-active" aria-current="page">
       <span class="bnav-live-wrap">
         <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="10"/>
@@ -108,7 +109,7 @@
         </svg>
         <span class="bnav-live-dot"></span>
       </span>
-      <span>En Vivo</span>
+      <span>En vivo</span>
     </a>
     <a href="/fixture/" class="bnav-item">
       <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
@@ -145,6 +146,7 @@
     </div>
   </div>
 
-  <script type="module" src="../assets/js/sections-desktop.js?v=1"></script>
+  <script type="module" src="../assets/js/sections-desktop.js?v=2"></script>
+  <script type="module" src="../assets/js/en-vivo.js?v=1"></script>
 </body>
 </html>

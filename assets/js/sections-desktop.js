@@ -1,33 +1,23 @@
-// Progressive enhancement: no DOM changes or extra data requests on mobile.
-const desktop = window.matchMedia('(min-width: 992px)');
+// Mejora progresiva: agrega el escudo junto al nombre de cada equipo, en todos los tamaños.
 const target = document.querySelector('#matchesList, #fixtureContent, #standingsContainer');
 const teamSelector = '.team.local, .team.visitante, .match-team, .team-name-pos';
-let logos;
-let loading;
-let observer;
 const normalize = value => value.trim().normalize('NFC').toLocaleUpperCase('es-PE').replace(/\s+/g, ' ');
 
 async function loadLogos() {
-  if (logos) return logos;
-  if (!loading) loading = (async () => {
-    const { supabase } = await import('./supabase.js');
-    const { data, error } = await supabase.from('equipos').select('nombre, logo_url').not('logo_url', 'is', null);
-    if (error) throw error;
-    const result = new Map();
-    for (const team of data || []) {
-      try {
-        const url = new URL(team.logo_url, location.href);
-        if (url.protocol === 'https:' || url.origin === location.origin) result.set(normalize(team.nombre), url.href);
-      } catch { /* An invalid logo must not prevent reading results. */ }
-    }
-    logos = result;
-    return result;
-  })().finally(() => { loading = null; });
-  return loading;
+  const { supabase } = await import('./supabase.js');
+  const { data, error } = await supabase.from('equipos').select('nombre, logo_url').not('logo_url', 'is', null);
+  if (error) throw error;
+  const logos = new Map();
+  for (const team of data || []) {
+    try {
+      const url = new URL(team.logo_url, location.href);
+      if (url.protocol === 'https:' || url.origin === location.origin) logos.set(normalize(team.nombre), url.href);
+    } catch { /* Un escudo inválido no debe impedir leer los resultados. */ }
+  }
+  return logos;
 }
-function decorate() {
-  if (!desktop.matches || !target || !logos) return;
-  observer?.disconnect();
+
+function decorate(logos) {
   for (const team of target.querySelectorAll(teamSelector)) {
     if (team.querySelector('.desktop-team-logo')) continue;
     const src = logos.get(normalize(team.textContent));
@@ -43,23 +33,20 @@ function decorate() {
     img.addEventListener('error', () => { img.style.setProperty('display', 'none', 'important'); }, { once: true });
     team.prepend(img);
   }
-  observer?.observe(target, { childList: true, subtree: true });
 }
-async function updateViewport() {
-  if (!target) return;
-  if (!desktop.matches) {
-    observer?.disconnect();
-    target.querySelectorAll('.desktop-team-logo').forEach(img => img.remove());
-    return;
-  }
+
+if (target) {
   try {
-    await loadLogos();
-    if (!desktop.matches) return;
-    observer ??= new MutationObserver(decorate);
-    decorate();
+    const logos = await loadLogos();
+    const options = { childList: true, subtree: true };
+    const observer = new MutationObserver(() => {
+      observer.disconnect();
+      decorate(logos);
+      observer.observe(target, options);
+    });
+    decorate(logos);
+    observer.observe(target, options);
   } catch (error) {
-    console.warn('No se pudieron cargar los escudos de escritorio.', error.message);
+    console.warn('No se pudieron cargar los escudos.', error.message);
   }
 }
-desktop.addEventListener('change', updateViewport);
-updateViewport();

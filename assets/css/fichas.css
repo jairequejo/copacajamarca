@@ -1,0 +1,93 @@
+/* ================================================================
+   CONTROL DE FICHAS — misma línea que el resto del sitio.
+   Se carga después de secciones.css (cabecera, medalla y menú).
+   ================================================================ */
+.page-fichas { --navy-light: #2456b0; background: var(--bg); min-height: 100dvh; }
+.page-fichas .header-left { gap: 12px; flex: 1; }
+.page-fichas .header-logo { width: 44px; height: 44px; background: none; box-shadow: none; transform: none; }
+.page-fichas .header-title-sup { color: var(--white); font: 700 1.15rem/1 var(--font-body); letter-spacing: -.01em; text-transform: none; }
+.page-fichas .header-title-main { display: none; }
+.page-fichas .section-page-bar[hidden] { display: block !important; }
+.page-fichas #btn-logout { position: static; min-width: 0; min-height: 44px; padding: 0 20px; border: 0; border-radius: var(--radius-full); background: rgba(255,255,255,.12); color: var(--white); box-shadow: none; font: 600 1rem/1 var(--font-body); text-transform: none; }
+.page-fichas #btn-logout:hover { background: rgba(255,255,255,.22); color: var(--white); box-shadow: none; }
+.page-fichas .site-header:has(#btn-logout[style*="block"]) .section-contact { display: none !important; }
+.page-fichas .content-wrapper { max-width: none; padding: 24px var(--section-gutter) 48px; }
+.page-fichas :focus-visible { outline: 3px solid var(--navy-light); outline-offset: 3px; }
+
+/* ─── INGRESO ────────────────────────────────────────────── */
+.page-fichas #login-view { max-width: 460px; min-height: 0; margin: 0 auto; padding: 30px 22px; border: 0; border-radius: 28px; background: var(--white); box-shadow: var(--soft); backdrop-filter: none; text-align: left; }
+.page-fichas .login-logo { display: none; }
+.page-fichas .login-title { color: var(--navy); font: 700 1.75rem/1.12 var(--font-body); letter-spacing: -.025em; }
+.page-fichas .login-sub { margin: 8px 0 24px; color: var(--text-soft); font: 400 1.05rem/1.5 var(--font-body); }
+.page-fichas .desktop-login-kicker[hidden] { display: none !important; }
+.page-fichas .desktop-dni-label[hidden] { display: block !important; margin-bottom: 8px; color: var(--navy); font: 600 1rem/1.3 var(--font-body); }
+.page-fichas .dni-grid { margin-bottom: 14px; }
+.page-fichas #dni-input-single { min-height: 62px; padding: 0 20px; border: 2px solid transparent; border-radius: 20px; background: var(--bg); box-shadow: none; color: var(--navy-deep); font: 700 1.5rem/1 var(--font-body); letter-spacing: .1em; text-align: left; }
+.page-fichas #dni-input-single:focus { border-color: var(--navy-light); box-shadow: none; transform: none; }
+.page-fichas #dni-input-single::placeholder { color: var(--text-soft); font: 400 1.1rem/1 var(--font-body); letter-spacing: 0; }
+.page-fichas .btn-primary { min-height: 56px; padding: 0 24px; border-radius: var(--radius-full); background: var(--gold); box-shadow: none; color: var(--navy-deep); font: 700 1.1rem/1 var(--font-body); }
+.page-fichas .btn-primary:hover { background: var(--gold-dark); }
+.page-fichas .desktop-login-help[hidden] { display: block !important; margin-top: 22px; padding: 0; border: 0; color: var(--text-soft); font: 400 1rem/1.5 var(--font-body); }
+.page-fichas .desktop-login-help a { display: block; margin: 0; padding: 8px 0; color: var(--navy-light); font-weight: 600; text-decoration: none; }
+
+/* ─── PANEL ──────────────────────────────────────────────── */
+.page-fichas .profile-header { gap: 16px; margin-bottom: 14px; padding: 20px 22px; border-radius: 28px; background: linear-gradient(160deg, var(--navy-mid), var(--navy) 65%); box-shadow: var(--soft); }
+.page-fichas .profile-info h2 { color: var(--white); font: 700 1.5rem/1.15 var(--font-body); letter-spacing: -.02em; text-transform: none; }
+.page-fichas .profile-info p { margin-top: 6px; color: rgba(255,255,255,.85); font: 500 1rem/1.35 var(--font-body); letter-spacing: 0; text-transform: none; white-space: normal; }
+.page-fichas .profile-logo { width: 84px; height: 84px; flex: 0 0 84px; background: none; filter: none; }
+.page-fichas .search-section { position: relative; z-index: 5; margin-bottom: 24px; }
+.page-fichas .search-row { margin: 0; padding: 4px 20px; border: 2px solid transparent; border-radius: 22px; background: var(--white); box-shadow: var(--soft); backdrop-filter: none; }
+.page-fichas .search-row:focus-within { border-color: var(--navy-light); background: var(--white); box-shadow: var(--soft); }
+.page-fichas .search-icon, .page-fichas .search-row:focus-within .search-icon { color: var(--navy); }
+.page-fichas #search-input { min-width: 0; min-height: 50px; padding: 0; color: var(--navy-deep); font: 500 1.1rem/1.4 var(--font-body); letter-spacing: 0; }
+.page-fichas #search-input:focus-visible { outline: none; }
+.page-fichas #search-input::placeholder { color: var(--text-soft); font: inherit; letter-spacing: 0; }
+.page-fichas #search-results { top: calc(100% + 8px); gap: 0; padding: 8px; border: 0; border-radius: 24px; background: var(--white); box-shadow: 0 22px 50px -10px rgba(0,26,77,.35); }
+.page-fichas .autocomplete-item { padding: 12px; border: 0; border-radius: 16px; }
+.page-fichas .autocomplete-item:hover { background: var(--bg); }
+.page-fichas .autocomplete-info h4 { color: var(--navy); font: 700 1.1rem/1.2 var(--font-condensed); }
+.page-fichas .autocomplete-info p { color: var(--text-soft); font-size: .95rem; }
+.page-fichas .nav-bar { flex-direction: row-reverse; justify-content: flex-end; gap: 14px; margin: 24px 0 14px; }
+.page-fichas .section-title { min-width: 0; color: var(--navy); font: 700 1.3rem/1.2 var(--font-body); letter-spacing: -.02em; }
+.page-fichas .btn-back { order: 1; flex: none; min-height: 44px; padding: 0 20px; border: 0; border-radius: var(--radius-full); background: var(--white); box-shadow: 0 1px 3px rgba(0,26,77,.14); color: var(--navy); font: 600 1rem/1 var(--font-body); text-transform: none; }
+.page-fichas .grid-container { grid-template-columns: repeat(2, minmax(0,1fr)); gap: 10px; }
+.page-fichas .grid-card, .page-fichas .grid-card:has(img) { width: 100%; padding: 22px 12px 20px; border: 0; border-radius: 24px; background: var(--white); box-shadow: var(--soft); transition: transform var(--transition-fast); }
+.page-fichas .grid-card img { display: block; width: 78px; height: 78px; margin: 0 auto 14px; }
+.page-fichas .grid-card h4 { color: var(--navy); font: 700 1.1rem/1.15 var(--font-condensed); text-transform: none; }
+.page-fichas .grid-card > div { margin-bottom: 6px !important; color: var(--navy) !important; line-height: 1 !important; }
+@media (hover: hover) { .page-fichas .grid-card:hover { transform: translateY(-4px); } }
+.page-fichas :is(.grid-container, .jugadores-list) > p { grid-column: 1 / -1; color: var(--text-soft) !important; }
+.page-fichas .jugadores-list { gap: 10px; color: var(--text-soft); }
+.page-fichas .jugador-card { align-items: flex-start; padding: 16px; border: 0; border-radius: 24px; background: var(--white); box-shadow: var(--soft); }
+.page-fichas .jugador-foto { width: 78px; height: 78px; border: 0; border-radius: 18px; background: var(--bg); }
+.page-fichas .jugador-info { min-width: 0; color: var(--navy); }
+.page-fichas .jugador-info h4 { margin-bottom: 6px; font: 700 1.2rem/1.15 var(--font-condensed); overflow-wrap: anywhere; }
+.page-fichas .jugador-info p { color: var(--text-soft); font-size: 1rem; }
+.page-fichas .jugador-info p strong { color: var(--navy); }
+.page-fichas .btn-action { display: inline-flex; align-items: center; min-height: 44px; margin-top: 10px; padding: 0 18px; border-radius: var(--radius-full); background: var(--bg); color: var(--navy); font: 600 1rem/1 var(--font-body); }
+.page-fichas .btn-ficha-general { display: flex; align-items: center; justify-content: center; grid-column: 1 / -1; min-height: 56px; margin: 0 0 6px; padding: 0 24px; border-radius: var(--radius-full); background: var(--gold); color: var(--navy-deep); font: 700 1.05rem/1.2 var(--font-body); text-transform: none; }
+.page-fichas #toast { bottom: calc(100px + env(safe-area-inset-bottom)); width: max-content; max-width: calc(100% - 32px); padding: 16px 24px; border-radius: 20px; background: var(--red-dark); font: 600 1rem/1.35 var(--font-body); }
+
+@media (min-width: 700px) {
+  .page-fichas .grid-container { grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); gap: 16px; }
+  .page-fichas .grid-card img { width: 96px; height: 96px; }
+  .page-fichas .jugadores-list { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 16px; }
+  .page-fichas .profile-header { padding: 28px 36px; }
+  .page-fichas .profile-info h2 { font-size: 2.2rem; }
+  .page-fichas .profile-logo { width: 120px; height: 120px; flex-basis: 120px; }
+  .page-fichas .section-title { font-size: 1.6rem; }
+}
+/* Escritorio: foto de los trofeos a un lado y el ingreso al otro. */
+@media (min-width: 992px) {
+  .page-fichas .content-wrapper { padding: 40px var(--section-gutter) 64px; }
+  .page-fichas #login-view { max-width: none; min-height: 500px; padding: 64px 56px 56px calc(50% + 56px); }
+  .page-fichas #login-view::before { inset: 14px 50% 14px 14px; border-radius: 20px; background: linear-gradient(0deg, rgba(0,26,77,.92), rgba(0,26,77,.1) 75%), url('../img/landing/land1.jpg') 60% center / cover no-repeat; }
+  .page-fichas #login-view::after { display: none; }
+  .page-fichas .fichas-intro[hidden] { bottom: 48px; left: 50px; width: calc(50% - 90px); }
+  .page-fichas .fichas-eyebrow { display: none; }
+  .page-fichas .fichas-intro h2 { margin-bottom: 12px; color: var(--white); font: 700 2.5rem/1.1 var(--font-body); letter-spacing: -.025em; }
+  .page-fichas .fichas-intro h2 span { color: var(--gold); }
+  .page-fichas .fichas-intro p { color: rgba(255,255,255,.88); font-size: 1.05rem; line-height: 1.5; }
+  .page-fichas .login-title { font-size: 2.2rem; }
+  .page-fichas #toast { bottom: 30px; }
+}

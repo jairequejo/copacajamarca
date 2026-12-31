@@ -1,0 +1,29 @@
+/* Lista de partidos: portada y vista por equipo del fixture. */
+.p-list { list-style: none; display: grid; gap: 10px; margin: 0; padding: 0; }
+.p-row { padding: 16px 16px 18px; border-radius: 22px; background: var(--white); box-shadow: var(--soft); }
+.p-meta { display: flex; justify-content: space-between; gap: 12px; margin: 0 0 12px; color: var(--text-soft); font: 500 .95rem/1.3 var(--font-body); }
+.p-meta span:last-child { text-align: right; }
+.p-game { display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 12px; }
+.p-team { display: flex; flex-direction: column; align-items: center; gap: 8px; color: var(--navy); text-align: center; }
+.p-team img { width: 48px; height: 48px; object-fit: contain; }
+.p-team b { font: 700 1.1rem/1.1 var(--font-condensed); overflow-wrap: anywhere; }
+.p-team.pierde b { color: var(--text-soft); font-weight: 600; }
+.p-score { min-width: 104px; padding: 11px 14px 9px; border-radius: 18px; background: var(--navy); color: var(--white); text-align: center; }
+.p-score strong { display: block; font: 400 2.6rem/.95 var(--font-display); white-space: nowrap; }
+.p-score i { margin: 0 .16em; font-style: normal; }
+.p-score small { display: block; margin-top: 4px; font: 600 .88rem/1.1 var(--font-body); }
+.es-vivo .p-score { background: var(--red-dark); }
+.es-proximo .p-score { background: var(--gold); color: var(--navy-deep); }
+.p-score .p-time { font-size: 1.75rem; }
+.p-place { margin: 12px 0 0; color: var(--navy); font: 500 1rem/1.35 var(--font-body); text-align: center; }
+@media (min-width: 700px) {
+  .p-row { display: grid; grid-template-columns: 190px minmax(0,1fr); align-items: center; gap: 4px 24px; padding: 18px 28px; }
+  .p-meta { flex-direction: column; justify-content: center; gap: 2px; margin: 0; }
+  .p-meta span:last-child { text-align: left; }
+  .p-meta span:first-child { color: var(--navy); font-weight: 600; }
+  .p-team { flex-direction: row; gap: 16px; text-align: left; }
+  .p-team:first-child { flex-direction: row-reverse; text-align: right; }
+  .p-team img { width: 56px; height: 56px; }
+  .p-team b { font-size: 1.35rem; }
+  .p-place { grid-column: 2; margin: 4px 0 0; }
+}

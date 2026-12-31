@@ -1,6 +1,6 @@
 import { resultDecision } from './result-model.js?v=1';
+import { rankStandings } from './standings-ranking.js?v=1';
 export const isFinished = match => ['OFICIAL', 'FINALIZADO', 'TERMINADO', 'COMPLETADO'].includes(String(match.estado).trim().toUpperCase()) && match.goles_local != null && match.goles_visitante != null;
-const rank = (a, b) => Number(b.pts) - Number(a.pts) || Number(b.dg) - Number(a.dg) || Number(b.gf) - Number(a.gf);
 const team = (row, seed) => row ? { id: row.equipo_id, name: row.equipo, logo: row.logo_url, seed } : { name: seed, seed, pending: true };
 
 // Current edition explicitly configured for the existing tournament until SQL metadata is installed.
@@ -22,15 +22,16 @@ export function buildKnockout(category, standings, matches) {
   const groupNames = [...new Set(rows.map(r => r.grupo).filter(Boolean))].sort();
   const split = groupNames.length === 2;
   const groups = groupNames.length ? groupNames.map(g => rows.filter(r => r.grupo === g)) : [rows];
-  groups.forEach(g => g.sort(rank));
   const games = matches.filter(m => String(m.categoria) === String(category) && m.equipo_local_id && m.equipo_visitante_id);
+  const rankings = groups.map(g => rankStandings(g, games));
+  rankings.forEach((ranking, i) => { groups[i] = ranking.rows; });
   const pending = games.filter(m => !isFinished(m)).length;
   const supported = groups.length <= 2 && groups.every(g => g.length >= (split ? 2 : 4));
   // Do not treat a partially loaded or incomplete fixture as a finished group.
   const complete = supported && groups.every(g => g.every(a => g.every(b => a === b || games.some(m =>
     ((String(m.equipo_local_id) === String(a.equipo_id) && String(m.equipo_visitante_id) === String(b.equipo_id)) ||
      (String(m.equipo_local_id) === String(b.equipo_id) && String(m.equipo_visitante_id) === String(a.equipo_id))) && isFinished(m)))));
-  const tied = groups.some(g => g.some((r, i) => i > 0 && i <= (split ? 2 : 4) && rank(g[i - 1], r) === 0));
+  const tied = rankings.some(ranking => ranking.unresolved);
   const ready = complete && pending === 0 && !tied;
   const labels = split ? [`1.º grupo ${groupNames[0]}`, `2.º grupo ${groupNames[1]}`, `1.º grupo ${groupNames[1]}`, `2.º grupo ${groupNames[0]}`] : ['1.º de la tabla', '4.º de la tabla', '2.º de la tabla', '3.º de la tabla'];
   const seeds = ready ? (split ? [groups[0][0], groups[1][1], groups[1][0], groups[0][1]] : [groups[0][0], groups[0][3], groups[0][1], groups[0][2]]) : [];

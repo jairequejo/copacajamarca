@@ -25,203 +25,124 @@
   <meta name="twitter:title" content="Copa Cajamarca | El Mejor Campeonato de Menores de la Región" />
   <meta name="twitter:description" content="El torneo de fútbol de menores líder en Cajamarca, diseñado para academias exigentes. Gestión transparente y el ecosistema tecnológico más innovador para entrenadores y jugadores." />
   <meta name="twitter:image" content="https://copacajamarca.com/assets/img/og-image.jpg" />
-  <!-- Fuentes: no bloqueantes (mejor rendimiento) -->
+  <!-- Fuentes -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;0,900&family=Barlow:wght@400;500;600&display=block" />
-  <link rel="stylesheet" href="assets/css/landing.css?v=2" />
-  <link rel="stylesheet" href="assets/css/desktop.css?v=3" />
-  <link rel="stylesheet" href="assets/css/landing-desktop.css?v=2" media="(min-width: 992px)" />
-  <style>.sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}</style>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;500;600&display=swap" />
+  <link rel="preload" as="image" type="image/webp" href="assets/img/landing/trofeos.webp" />
+  <link rel="stylesheet" href="assets/css/home.css?v=6" />
+  <link rel="stylesheet" href="assets/css/partidos.css?v=2" />
 </head>
-<body class="page-home">
-  <!-- Solo escritorio: hidden conserva intacta la portada móvil. -->
-  <header class="desktop-masthead" hidden>
-    <a class="desktop-brand" href="/" aria-label="Copa Cajamarca, inicio">
-      <img src="assets/img/logo.png" alt="" width="48" height="48" />
-      <span><strong>Copa Cajamarca</strong><small>Campeonato de menores</small></span>
-    </a>
-    <a class="desktop-contact" href="https://wa.me/51954408584?text=Hola%2C%20tengo%20una%20consulta%20sobre%20la%20Copa%20Cajamarca%20" target="_blank" rel="noopener noreferrer">Contáctanos <span aria-hidden="true">↗</span></a>
+<body>
+  <a class="skip" href="#torneo">Ir al contenido</a>
+
+  <header class="masthead">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Copa Cajamarca, inicio"><img src="assets/img/sello-112.webp" alt="" width="46" height="46" />Copa Cajamarca</a>
+      <nav class="topnav" aria-label="Navegación principal">
+        <a href="/" aria-current="page">Inicio</a>
+        <a class="solo-vivo" href="/vivo/">En vivo</a>
+        <a href="/fixture/">Fixture</a>
+        <a href="/posiciones/">Posiciones</a>
+        <a href="/fichas/">Fichas</a>
+      </nav>
+      <a class="masthead-wa" href="https://wa.me/51954408584?text=Hola%2C%20tengo%20una%20consulta%20sobre%20la%20Copa%20Cajamarca%20" target="_blank" rel="noopener noreferrer">Contáctanos</a>
+    </div>
   </header>
 
-  <!-- ═══════════════════════════════ HERO ═══════════════════════════════ -->
-  <section class="hero">
-    <div class="hero-imgs">
-      <img src="assets/img/landing/land1.jpg" class="hero-img" alt="Partidos de fútbol Copa Cajamarca" loading="eager">
-      <img src="assets/img/landing/land2.jpg" class="hero-img" alt="Equipos participantes Copa Cajamarca Cajamarca Perú" loading="lazy">
-      <img src="assets/img/landing/land3.jpg" class="hero-img" alt="Torneo de fútbol infantil Copa Cajamarca" loading="lazy">
+  <!-- PORTADA: fotos reales del torneo a pantalla completa -->
+  <section class="hero" id="portada" aria-label="Copa Cajamarca">
+    <div class="slides">
+      <img class="slide on" src="assets/img/landing/trofeos.webp" width="1280" height="854" alt="Trofeos de campeón, segundo y tercer puesto de la Copa Cajamarca 2025" fetchpriority="high" />
+      <img class="slide" src="assets/img/landing/medallas.webp" width="1200" height="800" alt="Medallas de la Copa Cajamarca con cintas doradas y azules" />
+      <img class="slide" src="assets/img/landing/plaza.webp" width="760" height="507" alt="Vista aérea de la Plaza de Armas de Cajamarca" />
     </div>
-    <img src="assets/img/logo.png" alt="Copa Cajamarca" class="hero-logo" onerror="this.style.display='none'" />
-    <p class="hero-eyebrow">
-      <span class="pulse-dot"></span>
-      Temporada Actual · En Curso
-    </p>
-    <h1 class="hero-title">Copa<br><span>Cajamarca</span><span class="sr-only"> — Campeonato de Menores de Fútbol en Cajamarca, Perú</span></h1>
-    <p class="hero-sub">Campeonato de Menores · Cajamarca, Perú</p>
-    <div class="desktop-hero-actions" hidden>
-      <a class="hero-action" href="/fixture/">Ver fixture <span aria-hidden="true">→</span></a>
-      <a class="hero-action hero-action-secondary" href="/vivo/">Ver resultados <span aria-hidden="true">↗</span></a>
-    </div>
-    <p class="desktop-photo-caption" hidden><strong>Pasión que nos une.</strong>Fútbol de menores · Cajamarca</p>
-
-    <!-- ═══════════════════════════════ LOGO MARQUEE ══════════════════════════════ -->
-    <div class="marquee-container">
-      <div class="marquee-content" id="marqueeTrack"></div>
-      <div class="marquee-content" id="marqueeTrack2" aria-hidden="true"></div>
+    <div class="wrap hero-text">
+      <h1>Copa<br>Cajamarca</h1>
+      <p>Campeonato de menores de fútbol en Cajamarca, Perú</p>
+      <div class="actions">
+        <a class="btn" href="/fixture/">Ver partidos</a>
+        <a class="btn btn-line" href="#academias">Buscar mi equipo</a>
+      </div>
+      <div class="reel">
+        <button type="button" class="reel-bar on" aria-label="Ver foto de los trofeos" aria-current="true"><i></i></button>
+        <button type="button" class="reel-bar" aria-label="Ver foto de las medallas"><i></i></button>
+        <button type="button" class="reel-bar" aria-label="Ver foto de la Plaza de Armas"><i></i></button>
+        <button type="button" class="reel-pause" aria-label="Pausar las fotos"><svg viewBox="0 0 24 24" aria-hidden="true"><path class="i-pause" d="M8 5v14M16 5v14"/><path class="i-play" d="M8 5l11 7-11 7z"/></svg></button>
+      </div>
     </div>
   </section>
+  <a class="parade" id="parade" href="#academias" aria-label="Ver las academias participantes" hidden><span id="paradeTrack"></span></a>
 
-  <!-- ═══════════════════════════════ NAV ════════════════════════════════ -->
-  <main class="main-content">
-    <span class="section-label">Accesos rápidos</span>
-    <h2 class="desktop-section-title" hidden>Todo el torneo, a un clic.</h2>
+  <main id="torneo">
+    <!-- Lo que está pasando: en vivo, próximos partidos y campeones -->
+    <section class="now light" id="partidos" aria-live="polite">
+      <div class="wrap" id="matchCenter"><p class="now-load">Cargando partidos…</p></div>
+    </section>
 
-    <div class="nav-grid">
+    <section class="clubs" id="academias">
+      <div class="wrap">
+        <h2>Elige tu academia</h2>
+        <p>Toca su escudo para ver sus partidos y resultados.</p>
+        <ul id="clubGrid"></ul>
+      </div>
+    </section>
 
-      <!-- EN VIVO — card ancha oscura -->
-      <a href="/vivo/" class="nav-card nav-live">
-        <div class="live-icon">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#d60d0d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <circle cx="12" cy="12" r="10"/>
-            <polygon points="10 8 16 12 10 16 10 8" fill="#d60d0d" stroke="none"/>
-          </svg>
+    <section class="access light" aria-label="Más del torneo">
+      <ul class="wrap routes">
+        <li><a href="/fixture/"><b>Fixture</b><small>Todos los partidos por categoría y jornada</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></a></li>
+        <li><a href="/posiciones/"><b>Posiciones</b><small>Cómo va cada equipo en su categoría</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></a></li>
+        <li><a href="/fichas/"><b>Control de fichas</b><small>Transparencia: auditoría de DNI y equipos</small><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h15M13 5l7 7-7 7"/></svg></a></li>
+      </ul>
+    </section>
+
+    <section class="prize">
+      <div class="prize-photo"><img src="assets/img/landing/medallas-cerca.webp" width="760" height="570" alt="Medallas doradas y plateadas con el sello de la Copa Cajamarca" loading="lazy" /></div>
+      <div class="prize-text">
+        <h2>Cajamarca, colgada al pecho</h2>
+        <p>Cada medalla lleva el sello de la Copa: la fachada de piedra de nuestra ciudad, el balón y las tres estrellas.</p>
+      </div>
+    </section>
+
+    <section class="join light">
+      <div class="wrap">
+        <figure>
+          <img src="assets/img/landing/copa-campeon.webp" width="540" height="790" alt="Trofeo de campeón de la Copa Cajamarca 2025 con cintas rojas, blancas y azules" loading="lazy" />
+        </figure>
+        <div>
+          <h2>Trae a tu academia a la Copa</h2>
+          <p>La <strong>Copa Cajamarca</strong> reúne a niños y jóvenes en un espacio de competencia, aprendizaje y compañerismo que promueve el desarrollo deportivo y el juego limpio.</p>
+          <p>Entrenadores y delegados: consulten bases, fechas e inscripciones en el WhatsApp oficial, 954 408 584.</p>
+          <a class="btn" href="https://wa.me/51954408584?text=Hola%2C%20quiero%20inscribir%20a%20mi%20academia%20en%20la%20Copa%20Cajamarca" target="_blank" rel="noopener noreferrer">Inscribir a mi academia</a>
         </div>
-        <div class="live-texts">
-          <div class="live-badge">
-            <span class="pulse-dot"></span>
-            Tiempo real
-          </div>
-          <div class="live-name">Resultados en Vivo</div>
-          <div class="live-desc">Marcadores al instante</div>
-        </div>
-      </a>
-
-      <!-- POSICIONES — card mitad -->
-      <a href="/posiciones/" class="nav-card nav-half">
-        <div class="half-icon half-icon-pos">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#d97706" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <line x1="18" y1="20" x2="18" y2="10"/>
-            <line x1="12" y1="20" x2="12" y2="4"/>
-            <line x1="6" y1="20" x2="6" y2="14"/>
-          </svg>
-        </div>
-        <div class="half-name">Posiciones</div>
-        <div class="half-desc">Tabla por categoría</div>
-      </a>
-
-      <!-- FIXTURE — card mitad -->
-      <a href="/fixture/" class="nav-card nav-half">
-        <div class="half-icon half-icon-fix">
-          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3b82f6" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <rect x="3" y="4" width="18" height="18" rx="2"/>
-            <line x1="16" y1="2" x2="16" y2="6"/>
-            <line x1="8" y1="2" x2="8" y2="6"/>
-            <line x1="3" y1="10" x2="21" y2="10"/>
-          </svg>
-        </div>
-        <div class="half-name">Fixture</div>
-        <div class="half-desc">Jornadas y resultados</div>
-      </a>
-
-      <!-- CONTROL DE FICHAS -->
-      <a href="/fichas/" class="nav-card nav-wide">
-        <div class="half-icon" style="background: rgba(214, 13, 13, 0.1); margin-bottom: 0; width: 48px; height: 48px;">
-          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#d60d0d" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M2 12s3-7 10-7 10 7 10 7-3 7-10 7-10-7-10-7Z"/>
-            <circle cx="12" cy="12" r="3"/>
-          </svg>
-        </div>
-        <div class="wide-texts">
-          <div class="half-name" style="font-size: 1.3rem;">Control de Fichas</div>
-          <div class="half-desc" style="font-size: 0.9rem;">Transparencia: Auditoría de DNI y equipos</div>
-        </div>
-      </a>
-
-
-
-    </div>
+      </div>
+    </section>
   </main>
 
-  <!-- ═══════════════════════════════ FOOTER ═════════════════════════════ -->
-  <footer class="site-footer">
-    <img src="assets/img/logo.png" alt="" class="footer-logo" onerror="this.style.display='none'" />
-    <div class="footer-brand">Copa Cajamarca</div>
-    <div class="footer-sub">Campeonato de Menores · Cajamarca, Perú</div>
-    <div class="footer-social">
-      <a href="https://www.facebook.com/p/Copa-Cajamarca-Campeonato-de-Menores-61580596352595/"
-         class="footer-social-btn footer-fb" target="_blank" rel="noopener noreferrer">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M18 2h-3a5 5 0 0 0-5 5v3H7v4h3v8h4v-8h3l1-4h-4V7a1 1 0 0 1 1-1h3z"/>
-        </svg>
-        Facebook
-      </a>
-      <a href="https://wa.me/51954408584?text=Hola%2C%20tengo%20una%20consulta%20sobre%20la%20Copa%20Cajamarca%20"
-         class="footer-social-btn footer-wa" target="_blank" rel="noopener noreferrer">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-          <path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/>
-        </svg>
-        954 408 584
-      </a>
-    </div>
-    <div class="footer-note">Reclamos e informes · WhatsApp disponible</div>
-    
-    <div class="footer-links-staff" style="margin-top: 20px; border-top: 1px solid rgba(255,255,255,0.1); padding-top: 20px; font-size: 0.85rem;">
-      <a href="/mesa/" style="color: #94a3b8; text-decoration: none; margin: 0 10px; text-transform: uppercase; font-family: var(--font-condensed); letter-spacing: 0.05em;">Mesa de Control</a>
-      <span style="color: #475569;">|</span>
-      <a href="/admin/" style="color: #94a3b8; text-decoration: none; margin: 0 10px; text-transform: uppercase; font-family: var(--font-condensed); letter-spacing: 0.05em;">Portal Admin</a>
-      <span style="color: #475569;">|</span>
-      <a href="/boleteria/" style="color: #94a3b8; text-decoration: none; margin: 0 10px; text-transform: uppercase; font-family: var(--font-condensed); letter-spacing: 0.05em;">Boletería</a>
+  <footer class="foot">
+    <div class="wrap">
+      <a class="brand" href="/" aria-label="Copa Cajamarca, inicio"><img src="assets/img/sello-112.webp" alt="" width="46" height="46" loading="lazy" />Copa Cajamarca</a>
+      <div class="foot-links">
+        <a href="https://www.facebook.com/p/Copa-Cajamarca-Campeonato-de-Menores-61580596352595/" target="_blank" rel="noopener noreferrer">Facebook</a>
+        <a href="https://wa.me/51954408584?text=Hola%2C%20tengo%20una%20consulta%20sobre%20la%20Copa%20Cajamarca%20" target="_blank" rel="noopener noreferrer">Reclamos e informes: WhatsApp 954 408 584</a>
+      </div>
+      <div class="foot-links staff">
+        <a href="/mesa/">Mesa de control</a>
+        <a href="/admin/">Portal admin</a>
+        <a href="/boleteria/">Boletería</a>
+      </div>
     </div>
   </footer>
 
-  <!-- ═══════════════════════════ ACERCA DEL TORNEO ══════════════════════ -->
-  <section class="about-section" style="padding:24px 20px 32px;max-width:600px;margin:0 auto;">
-    <h2 style="font-family:'Barlow Condensed',sans-serif;font-size:1rem;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#334155;margin:0 0 10px;">El Máximo Nivel Competitivo</h2>
-    <p style="font-family:'Barlow',sans-serif;font-size:0.95rem;line-height:1.7;color:#475569;margin:0 0 8px;">La <strong>Copa Cajamarca</strong> es el epicentro del <strong>alto rendimiento y la competitividad a nivel nacional</strong> en el norte del país. Diseñado como el principal semillero selectivo, enfrentamos a las academias más exigentes en un formato de competencia sostenida, asegurando el máximo roce interregional para la formación de élite.</p>
-    <p style="font-family:'Barlow',sans-serif;font-size:0.95rem;line-height:1.7;color:#475569;margin:0 0 8px;">Más allá de nuestra inigualable organización y plataforma tecnológica propia, la Copa Cajamarca es la <strong>vitrina definitiva de talento</strong>. Aquí, la masividad local se fusiona con una exigencia deportiva implacable, atrayendo a ojeadores y forjando a los futuros campeones en las canchas de mayor prestigio.</p>
-    <p style="font-family:'Barlow',sans-serif;font-size:0.95rem;line-height:1.7;color:#475569;margin:0;">Entrenadores y delegados que busquen el verdadero roce competitivo: únanse al certamen líder. Para inscripciones y bases, comunícate directo a la directiva vía WhatsApp al: 954 408 584.</p>
-  </section>
-
-  <!-- ═══════════════════════════ BOTTOM NAV ════════════════════════════ -->
-  <nav class="bottom-nav" aria-label="Navegación principal">
-    <a href="/" class="bnav-item bnav-active" aria-current="page">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <path d="M3 9.5L12 3l9 6.5V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9.5z"/>
-        <polyline points="9 21 9 12 15 12 15 21"/>
-      </svg>
-      <span>Inicio</span>
-    </a>
-    <a href="/vivo/" class="bnav-item bnav-live">
-      <span class="bnav-live-wrap">
-        <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-          <circle cx="12" cy="12" r="10"/>
-          <polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/>
-        </svg>
-        <span class="bnav-live-dot"></span>
-      </span>
-      <span>En Vivo</span>
-    </a>
-    <a href="/fixture/" class="bnav-item">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <rect x="3" y="4" width="18" height="18" rx="2"/>
-        <line x1="16" y1="2" x2="16" y2="6"/>
-        <line x1="8" y1="2" x2="8" y2="6"/>
-        <line x1="3" y1="10" x2="21" y2="10"/>
-      </svg>
-      <span>Fixture</span>
-    </a>
-    <a href="/posiciones/" class="bnav-item">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
-        <line x1="18" y1="20" x2="18" y2="10"/>
-        <line x1="12" y1="20" x2="12" y2="4"/>
-        <line x1="6" y1="20" x2="6" y2="14"/>
-      </svg>
-      <span>Posiciones</span>
-    </a>
-
+  <nav class="tabbar" aria-label="Navegación principal móvil">
+    <a href="/" aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9.500L12 3l9 6.500V20a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1zM9 21v-9h6v9"/></svg>Inicio</a>
+    <a class="solo-vivo" href="/vivo/"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="M10 8l6 4-6 4z"/></svg>En vivo</a>
+    <a href="/fixture/"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="4" width="18" height="18" rx="2"/><path d="M16 2v4M8 2v4M3 10h18"/></svg>Fixture</a>
+    <a href="/posiciones/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M18 20V10M12 20V4M6 20v-6"/></svg>Posiciones</a>
   </nav>
 
-  <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="assets/js/landing.js" defer></script>
+  <script type="module" src="assets/js/landing.js?v=5"></script>
+  <script type="module" src="assets/js/portada.js?v=1"></script>
+  <script type="module" src="assets/js/en-vivo.js?v=1"></script>
 </body>
 </html>

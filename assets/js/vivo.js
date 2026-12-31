@@ -254,6 +254,9 @@ function updateLivePill() {
     const hasLive = allMatches.some(m => m.estadoStandard === 'En Vivo');
     const pill = document.querySelector('.live-pill');
     if (pill) pill.hidden = !hasLive;
+    const title = document.querySelector('.page-bar-title');
+    if (title) title.textContent = hasLive ? 'Partidos en vivo' : allMatches.length ? 'Partidos de la fecha' : 'En vivo';
+    document.body.classList.toggle('sin-partidos', allMatches.length === 0);
 }
 
 function renderMatches() {
@@ -269,7 +272,9 @@ function renderMatches() {
 
     if (filtered.length === 0) {
         matchesList.innerHTML = '';
-        emptyState.innerHTML = '<img src="../assets/img/logo.png" style="width: 72px; opacity: 0.25; margin: 0 auto 16px; display: block;"> <p>Sin partidos con estos filtros</p>';
+        emptyState.innerHTML = '<img src="../assets/img/sello.webp" alt="">' + (allMatches.length
+            ? '<p>Sin partidos con estos filtros</p>'
+            : '<p>No hay partidos en vivo</p><span class="empty-sub">Cuando empiece un partido, verás aquí el marcador.</span><a class="empty-link" href="/fixture/">Ver resultados y próximos partidos</a>');
         emptyState.hidden = false;
         return;
     }
@@ -303,10 +308,10 @@ function renderMatches() {
                 </div>
                 <div class="card-score">
                     <div class="team ${localClass}">${escapeHTML(match.local)}</div>
-                    <div class="score-stack"><div class="score-center">
+                    <div class="score-stack"><div class="score-center">${stateClass === 'pendiente' ? `<span class="score-hour">${escapeHTML(match.hora || 'VS')}</span>` : `
                         <span class="score-num">${match.golesLocal !== '' ? match.golesLocal : '-'}</span>
                         <span class="score-sep">-</span>
-                        <span class="score-num">${match.golesVisitante !== '' ? match.golesVisitante : '-'}</span>
+                        <span class="score-num">${match.golesVisitante !== '' ? match.golesVisitante : '-'}</span>`}
                     </div>${match.penaltyScore ? `<small class="score-penalties">Penales ${match.penaltyScore.join(' – ')}</small>` : ''}</div>
                     <div class="team ${visitClass}">${escapeHTML(match.visitante)}</div>
                 </div>

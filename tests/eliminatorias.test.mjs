@@ -38,8 +38,18 @@ test('Missing pairing or missing standings prevents a false completed group', ()
 test('An unresolved sporting tie cannot be settled alphabetically', () => {
   const tied = rows.map(r => ({ ...r }));
   Object.assign(tied[4], { pts: tied[3].pts, dg: tied[3].dg, gf: tied[3].gf });
-  const result = buildKnockout(category, tied, games);
+  const drawn = games.map(m => m.equipo_local_id === 'four' && m.equipo_visitante_id === 'five'
+    ? { ...m, goles_local: 1, goles_visitante: 1 } : m);
+  const result = buildKnockout(category, tied, drawn);
   assert.equal(result.ready, false); assert.equal(result.tied, true);
+});
+
+test('An official head-to-head win resolves a tie in the knockout ranking', () => {
+  const tied = rows.map(r => ({ ...r }));
+  Object.assign(tied[4], { pts: tied[3].pts, dg: tied[3].dg, gf: tied[3].gf });
+  const result = buildKnockout(category, tied, games);
+  assert.equal(result.ready, true);
+  assert.deepEqual(result.matches[0].teams.map(t => t.id), ['one', 'four']);
 });
 test('Categories progress independently', () => {
   const extra = games.map(r => ({ ...r, categoria: '2018', estado: 'PROGRAMADO' }));

@@ -1,9 +1,11 @@
 import { supabase } from './supabase.js';
+import { activeTournamentId } from './eliminatorias-data.js?v=4';
+import { rankStandings } from './standings-ranking.js?v=1';
 
 let equipos = {}, standings = {}, standingsByGrupo = {}, grupoMap = {}, activeCat = '';
 const el = id => document.getElementById(id);
 
-function buildStandings(rows) {
+function buildStandings(rows, matches) {
   standings = {};
   standingsByGrupo = {};
   equipos = {}; 
@@ -12,6 +14,7 @@ function buildStandings(rows) {
     const cat = r.categoria;
     const grp = r.grupo;
     const mapped = {
+      equipo_id: r.equipo_id, categoria: cat, grupo: grp,
       eq: r.equipo, logo: r.logo_url, pj: r.pj, pg: r.pg, pe: r.pe, pp: r.pp, gf: r.gf, gc: r.gc, dg: r.dg, pts: r.pts
     };
     if (r.logo_url) {
@@ -39,10 +42,10 @@ function buildStandings(rows) {
       delete standingsByGrupo[cat];
     }
     
-    standings[cat].sort((a, b) => b.pts - a.pts || b.dg - a.dg || b.gf - a.gf || a.eq.localeCompare(b.eq));
+    standings[cat] = rankStandings(standings[cat], matches).rows;
     if (standingsByGrupo[cat]) {
       Object.keys(standingsByGrupo[cat]).forEach(g => {
-        standingsByGrupo[cat][g].sort((a, b) => b.pts - a.pts || b.dg - a.dg || b.gf - a.gf || a.eq.localeCompare(b.eq));
+        standingsByGrupo[cat][g] = rankStandings(standingsByGrupo[cat][g], matches).rows;
       });
     }
   });
@@ -67,6 +70,7 @@ function renderAll() {
   
   el('catFilterBar').innerHTML = tabs.map(t => `<button class="cat-btn${activeCat === t.id ? ' active' : ''}" data-cat="${t.id}">${t.label}</button>`).join('');
   el('catFilterWrap').hidden = false;
+  el('catFilterBar').querySelector('.active')?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
   
   const activeTab = tabs.find(t => t.id === activeCat);
   renderCat(activeTab.cat, activeTab.grupo);
@@ -661,11 +665,17 @@ async function loadAll() {
   try {
     el('loaderText').textContent = 'Cargando datos...';
     
-    const { data: rows, error } = await supabase.from('view_posiciones').select('*');
+    const tournamentId = await activeTournamentId();
+    const [{ data: rows, error }, { data: matches, error: matchesError }] = await Promise.all([
+      supabase.from('view_posiciones').select('*'),
+      supabase.from('partidos').select('categoria,grupo,estado,equipo_local_id,equipo_visitante_id,goles_local,goles_visitante')
+        .eq('torneo_id', tournamentId).eq('estado', 'OFICIAL')
+    ]);
     if (error) throw error;
+    if (matchesError) throw matchesError;
     if (!rows || !rows.length) throw new Error('SIN_DATOS');
     
-    buildStandings(rows); 
+    buildStandings(rows, matches || []);
     renderAll();
     
     const now = new Date(), upd = el('lastUpdated');

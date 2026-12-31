@@ -1,5 +1,5 @@
 import { supabase } from './supabase.js';
-import { buildKnockout, isFinished, advanceKnockout } from './eliminatorias-model.js?v=7';
+import { buildKnockout, isFinished, advanceKnockout } from './eliminatorias-model.js?v=8';
 import { renderKnockout } from './eliminatorias.js?v=35';
 import { loadKnockoutResults, tournamentFor, loadMatchesWithMetadata } from './eliminatorias-data.js?v=4';
 import { fixtureCategoryTabs, fixtureGroupKey, resolveFixtureSelection } from './fixture-navigation.js?v=2';
@@ -117,7 +117,7 @@ function renderMatchRow(m) {
     scoreInner = `<span class="score-nums">${gl}&thinsp;&ndash;&thinsp;${gv}</span><span class="score-label">EN VIVO</span>`;
     scoreCls   = 'live';
   } else if (isFin) {
-    scoreInner = `<span class="score-nums">${m.golesL}&thinsp;&ndash;&thinsp;${m.golesV}</span><span class="score-label">FT</span>`;
+    scoreInner = `<span class="score-nums">${m.golesL}&thinsp;&ndash;&thinsp;${m.golesV}</span><span class="score-label">Final</span>`;
     scoreCls   = 'fin';
   } else {
     const horaHtml = m.hora ? `<span class="hora-text">${m.hora}</span>` : '';
@@ -252,6 +252,7 @@ function buildCatTabs() {
   wrap.innerHTML = categoryTabs.map(tab => {
     return `<button class="cat-tab ${tab.id === currentCat ? 'active' : ''}" data-cat="${escapeMatchText(tab.id)}" aria-pressed="${tab.id === currentCat}">Cat. ${escapeMatchText(tab.id)}</button>`;
   }).join('');
+  wrap.querySelector('.cat-tab.active')?.scrollIntoView?.({ block: 'nearest', inline: 'center' });
 
   wrap.onclick = e => {
     const btn = e.target.closest('.cat-tab');

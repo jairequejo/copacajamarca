@@ -49,7 +49,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // El acceso temporal muestra solo PDFs ya publicados del torneo activo.
   // No consulta personas ni enlaza imágenes de documentos de identidad.
   async function openTemporaryFichas() {
-    btnLogin.textContent = 'CARGANDO...';
+    btnLogin.textContent = 'Ingresando…';
     btnLogin.disabled = true;
     try {
       const { data: tournament, error: tournamentError } = await supabase
@@ -81,7 +81,7 @@ document.addEventListener('DOMContentLoaded', () => {
       delLogo.src = '../assets/img/logo.png';
       delLogo.style.display = 'block';
       searchSection.style.display = 'none';
-      sectionTitle.textContent = 'FICHAS FOTOGRÁFICAS PUBLICADAS';
+      sectionTitle.textContent = 'Fichas publicadas';
       viewEquipos.style.display = 'grid';
       viewCategorias.style.display = 'none';
       viewJugadores.style.display = 'none';
@@ -97,7 +97,7 @@ document.addEventListener('DOMContentLoaded', () => {
         card.addEventListener('click', () => {
           currentTeam = team;
           currentView = 'categorias';
-          sectionTitle.textContent = `FICHAS · ${team.nombre}`;
+          sectionTitle.textContent = `Fichas · ${team.nombre}`;
           btnBack.style.display = 'block';
           viewEquipos.style.display = 'none';
           viewCategorias.style.display = 'grid';
@@ -106,7 +106,7 @@ document.addEventListener('DOMContentLoaded', () => {
             const category = document.createElement('button');
             category.type = 'button';
             category.className = 'grid-card';
-            category.innerHTML = `<div style="font-size:3rem;font-family:'Bebas Neue';color:var(--gold)">${safe(cat)}</div><h4>VER FICHA PDF</h4>`;
+            category.innerHTML = `<div style="font-size:3rem;font-family:'Bebas Neue';color:var(--gold)">${safe(cat)}</div><h4>Ver ficha en PDF</h4>`;
             category.addEventListener('click', async () => {
               currentView = 'jugadores';
               currentCat = cat;
@@ -124,7 +124,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 link.href = `../fichas/visor.html?v=2&file=${encodeURIComponent(fichaUrl)}`;
                 link.target = '_blank';
                 link.rel = 'noopener';
-                link.textContent = 'VER FICHA FOTOGRÁFICA (PDF)';
+                link.textContent = 'Ver ficha fotográfica (PDF)';
                 viewJugadores.replaceChildren(link);
               } catch {
                 viewJugadores.textContent = 'Aún no se ha publicado la ficha de esta categoría.';
@@ -140,7 +140,7 @@ document.addEventListener('DOMContentLoaded', () => {
       console.error('[Fichas temporales]', error);
       showToast('No se pudieron cargar las fichas. Intenta nuevamente.');
     } finally {
-      btnLogin.textContent = 'AUTENTICAR';
+      btnLogin.textContent = 'Ingresar';
       btnLogin.disabled = false;
     }
   }
@@ -402,7 +402,7 @@ document.addEventListener('DOMContentLoaded', () => {
       card.className = 'grid-card';
       card.innerHTML = `
         <div style="font-size:3rem; font-family:'Bebas Neue'; color:var(--gold); line-height:1; margin-bottom:10px;">${safe(c)}</div>
-        <h4>VER JUGADORES</h4>
+        <h4>Ver jugadores</h4>
       `;
       card.addEventListener('click', () => selectCategoria(c));
       viewCategorias.appendChild(card);
@@ -441,7 +441,7 @@ document.addEventListener('DOMContentLoaded', () => {
     fichaBtn.className = 'btn-ficha-general';
     fichaBtn.target = '_blank';
     fichaBtn.href = `../fichas/visor.html?v=2&file=${encodeURIComponent(fichaUrl)}`;
-    fichaBtn.innerText = '📄 VER FICHA FOTOGRÁFICA (PDF)';
+    fichaBtn.innerText = 'Ver ficha fotográfica (PDF)';
     viewJugadores.appendChild(fichaBtn);
 
     if (!players || players.length === 0) {
@@ -482,7 +482,7 @@ document.addEventListener('DOMContentLoaded', () => {
           <h4>${safe((p.apellidos ? p.apellidos + ", " : "") + (p.nombres || ""))}</h4>
           <p>DNI: <strong>${safe(p.dni)}</strong></p>
           <p>Edad: <strong>${edad} años</strong> (F. Nac: ${safe(p.fecha_nacimiento || 'N/A')})</p>
-          <a href="${safe(fotoUrl)}" download="${safe(p.dni)}.jpg" target="_blank" class="btn-action">⬇️ Descargar DNI</a>
+          <a href="${safe(fotoUrl)}" download="${safe(p.dni)}.jpg" target="_blank" class="btn-action">Descargar DNI</a>
         </div>
       `;
       viewJugadores.appendChild(card);
@@ -499,7 +499,7 @@ document.addEventListener('DOMContentLoaded', () => {
       viewCategorias.style.display = 'grid';
     } else if (currentView === 'categorias') {
       currentView = 'equipos';
-      sectionTitle.innerText = `EXPLORAR EQUIPOS PARTICIPANTES`;
+      sectionTitle.innerText = `Equipos participantes`;
       btnBack.style.display = 'none';
       searchSection.style.display = temporaryMode ? 'none' : 'block'; // El acceso temporal no permite buscar personas.
       viewCategorias.style.display = 'none';
