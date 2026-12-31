@@ -1,8 +1,9 @@
 import { supabase } from '../assets/js/supabase.js';
-import { activeTournamentId } from '../assets/js/eliminatorias-data.js?v=4';
-import { initAdminPanel } from './admin-panel.js?v=7';
-import { initKnockoutAdmin } from './eliminatorias-admin.js?v=36';
-import { initFichasPendientes } from './fichas-pendientes.js?v=1';
+import { loadTorneoActual, grupoDelPartido, horaPeru, isoPeru } from './torneo-actual.js?v=1';
+import { initCampeonatos } from './campeonatos.js?v=1';
+import { initAdminPanel } from './admin-panel.js?v=8';
+import { initKnockoutAdmin } from './eliminatorias-admin.js?v=37';
+import { initFichasPendientes } from './fichas-pendientes.js?v=2';
 import { initAppSettings } from './app-update.js?v=1';
 import { loadCarnetPeople, carnetPersonName, carnetFileName } from './carnets-data.js?v=1';
 
@@ -24,9 +25,10 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function showToast(msg, error = false) {
     toast.textContent = msg;
-    toast.style.background = error ? '#ef4444' : '#16a34a';
+    toast.style.background = error ? '#a32334' : '#115239';
     toast.classList.add('show');
-    setTimeout(() => toast.classList.remove('show'), 3000);
+    clearTimeout(showToast.timer);
+    showToast.timer = setTimeout(() => toast.classList.remove('show'), error ? 6000 : 3500);
   }
 
   // --- TABS LOGIC ---
@@ -42,6 +44,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   const panel = initAdminPanel(supabase, showToast);
   const fichasPendientes = initFichasPendientes(supabase);
+  initCampeonatos(supabase, showToast, { onChange: () => { panel.refresh(); cargarEquiposParaSelect(); } });
   document.querySelector('[data-target="tab-fichas"]')?.addEventListener('click', () => fichasPendientes.refresh());
   document.getElementById('panel-refresh')?.addEventListener('click', () => {
     if (document.getElementById('tab-fichas').classList.contains('active')) fichasPendientes.refresh();
@@ -61,7 +64,6 @@ document.addEventListener('DOMContentLoaded', () => {
         loginView.style.display = 'none';
         dashboardView.style.display = 'block';
         await panel.start(session);
-        if (document.getElementById('tab-fichas').classList.contains('active')) fichasPendientes.refresh();
         cargarEquiposParaSelect(); // solo aquí — no duplicar en submit
       } else {
         showToast('Acceso denegado. No eres Administrador.', true);
@@ -77,7 +79,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const email = document.getElementById('email-input').value.trim();
     const password = document.getElementById('pass-input').value;
 
-    if (!email || !password) return showToast('Llena los campos', true);
+    if (!email || !password) return showToast('Escribe tu correo y contraseña', true);
 
     btnLogin.innerText = "Verificando...";
     btnLogin.disabled = true;
@@ -85,20 +87,19 @@ document.addEventListener('DOMContentLoaded', () => {
     const { data, error } = await supabase.auth.signInWithPassword({ email, password });
 
     if (error) {
-      showToast('Credenciales Inválidas', true);
-      btnLogin.innerText = "Desbloquear";
+      showToast('El correo o la contraseña no son correctos', true);
+      btnLogin.innerText = "Entrar al panel";
     } else {
       if (await isAdminUser(data.user)) {
         btnLogin.innerText = '¡Entrando!';
         loginView.style.display = 'none';
         dashboardView.style.display = 'block';
         await panel.start(data.session);
-        if (document.getElementById('tab-fichas').classList.contains('active')) fichasPendientes.refresh();
         cargarEquiposParaSelect();
       } else {
         showToast('Acceso denegado. No eres Administrador.', true);
         await supabase.auth.signOut();
-        btnLogin.innerText = "Desbloquear";
+        btnLogin.innerText = "Entrar al panel";
       }
     }
     } catch(error) { showToast('No se pudo verificar el acceso. Intenta nuevamente.', true); }
@@ -113,189 +114,178 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // --- TAB: PROGRAMAR JORNADA ---
   const inputJornada = document.getElementById('input-jornada');
-  const btnBuscarJornada = document.getElementById('btn-buscar-jornada');
+  const progCategoria = document.getElementById('prog-categoria');
+  const progTodos = document.getElementById('prog-todos');
   const listaProgramacion = document.getElementById('lista-programacion');
   const btnGuardarProgramacion = document.getElementById('btn-guardar-programacion');
+  const LUGARES = ['Grass Sintético El Golazo', 'Grass Sintético Yecilu', 'Grass Sintético El Bosque', 'Estadio Héroes de San Ramón'];
   let partidosProgramacion = [];
 
-  btnBuscarJornada.addEventListener('click', async () => {
-    const jornada = parseInt(inputJornada.value);
-    if (!jornada) return showToast('Ingresa un número de jornada', true);
+  document.getElementById('lista-lugares').innerHTML = LUGARES.map(l => `<option value="${safe(l)}"></option>`).join('');
+  document.querySelector('[data-target="tab-programar"]')?.addEventListener('click', cargarProgramacion);
+  inputJornada.addEventListener('change', renderProgramacion);
+  progCategoria.addEventListener('change', renderProgramacion);
 
-    listaProgramacion.innerHTML = '<p>Buscando partidos...</p>';
+  async function cargarProgramacion() {
+    listaProgramacion.innerHTML = '<p class="camp-hint">Buscando partidos…</p>';
     btnGuardarProgramacion.style.display = 'none';
-
-    const tournamentId = await activeTournamentId();
-    const { data, error } = await supabase
-      .from('partidos')
-      .select(`id, categoria, equipo_local:equipos!partidos_equipo_local_id_fkey(nombre), equipo_visitante:equipos!partidos_equipo_visitante_id_fkey(nombre), cancha, lugar, fecha_hora`)
-      .eq('jornada', jornada)
-      .eq('torneo_id', tournamentId)
-      .eq('estado', 'PROGRAMADO');
-
-    if (error) {
-      console.error(error);
-      showToast('Error RLS Partidos: ' + error.message, true);
-      return showToast('Error al buscar partidos', true);
+    progTodos.hidden = true;
+    try {
+      const torneo = await loadTorneoActual(supabase);
+      const { data, error } = await supabase
+        .from('partidos')
+        .select(`id, categoria, jornada, grupo, equipo_local:equipos!partidos_equipo_local_id_fkey(nombre), equipo_visitante:equipos!partidos_equipo_visitante_id_fkey(nombre), cancha, lugar, fecha_hora`)
+        .eq('torneo_id', torneo.id)
+        .eq('estado', 'PROGRAMADO')
+        .order('categoria').order('id');
+      if (error) throw error;
+      partidosProgramacion = data;
+      const llenar = (select, values, todos, label) => {
+        const previo = select.value;
+        select.innerHTML = (todos ? `<option value="">${todos}</option>` : '') + values.map(v => `<option value="${safe(v)}">${label(v)}</option>`).join('');
+        if (values.map(String).includes(previo)) select.value = previo;
+      };
+      llenar(inputJornada, [...new Set(data.map(p => p.jornada ?? ''))].sort((a, b) => a - b), '', v => v === '' ? 'Sin jornada' : `Jornada ${safe(v)}`);
+      llenar(progCategoria, [...new Set(data.map(p => String(p.categoria)))].sort(), 'Todas', safe);
+      renderProgramacion();
+    } catch (error) {
+      listaProgramacion.innerHTML = `<p class="camp-hint">No se pudieron cargar los partidos: ${safe(error.message)}</p>`;
     }
-
-    if (data.length === 0) {
-      return listaProgramacion.innerHTML = '<p>No hay partidos pendientes de programar para esta jornada.</p>';
-    }
-
-    partidosProgramacion = data;
-    renderProgramacion(data);
-    btnGuardarProgramacion.style.display = 'block';
-  });
-
-  function renderProgramacion(partidos) {
-    listaProgramacion.innerHTML = '';
-    partidos.forEach((p, index) => {
-      // Intentar sacar fecha y hora si ya existe
-      let d = p.fecha_hora ? new Date(p.fecha_hora) : null;
-      let fechaVal = d ? d.toISOString().split('T')[0] : '';
-      let horaVal = d ? d.toTimeString().substring(0,5) : '';
-
-      const card = document.createElement('div');
-      card.className = 'partido-card';
-      card.style.borderLeftColor = 'var(--navy)';
-        card.innerHTML = `
-        <div class="partido-header" style="color:var(--navy);">CAT: ${safe(p.categoria)} | ${safe(p.equipo_local.nombre)} vs ${safe(p.equipo_visitante.nombre)}</div>
-        <div class="prog-row" style="margin-top:10px;">
-          <div class="form-group" style="flex:1; margin-bottom:0;">
-            <label>Fecha</label>
-            <input type="date" id="prog-fecha-${index}" class="input-brutal" style="padding:8px;" value="${fechaVal}">
-          </div>
-          <div class="form-group" style="flex:1; margin-bottom:0;">
-            <label>Hora</label>
-            <input type="time" id="prog-hora-${index}" class="input-brutal" style="padding:8px;" value="${horaVal}">
-          </div>
-          <div class="form-group" style="flex:1; margin-bottom:0;">
-            <label>Lugar</label>
-            <select id="prog-lugar-${index}" class="input-brutal">
-              <option value="">Seleccionar...</option>
-              <option value="Grass Sintético El Golazo" ${p.lugar === 'Grass Sintético El Golazo' ? 'selected' : ''}>Grass Sintético El Golazo</option>
-              <option value="Grass Sintético Yecilu" ${p.lugar === 'Grass Sintético Yecilu' ? 'selected' : ''}>Grass Sintético Yecilu</option>
-              <option value="Grass Sintético El Bosque" ${p.lugar === 'Grass Sintético El Bosque' ? 'selected' : ''}>Grass Sintético El Bosque</option>
-              <option value="Estadio Héroes de San Ramón" ${p.lugar === 'Estadio Héroes de San Ramón' ? 'selected' : ''}>Estadio Héroes de San Ramón</option>
-            </select>
-          </div>
-          <div class="form-group" style="flex:1; margin-bottom:0;">
-            <label>Cancha</label>
-            <select id="prog-cancha-${index}" class="input-brutal">
-              <option value="">--</option>
-              <option value="C1" ${p.cancha === 'C1' ? 'selected' : ''}>C1</option>
-              <option value="C2" ${p.cancha === 'C2' ? 'selected' : ''}>C2</option>
-              <option value="C3" ${p.cancha === 'C3' ? 'selected' : ''}>C3</option>
-              <option value="PRINCIPAL" ${p.cancha === 'PRINCIPAL' ? 'selected' : ''}>PRINCIPAL</option>
-            </select>
-          </div>
-        </div>
-      `;
-      listaProgramacion.appendChild(card);
-    });
   }
 
+  const visiblesProgramacion = () => partidosProgramacion.filter(p =>
+    String(p.jornada ?? '') === inputJornada.value && (!progCategoria.value || String(p.categoria) === progCategoria.value));
+
+  function renderProgramacion() {
+    const partidos = visiblesProgramacion();
+    btnGuardarProgramacion.style.display = partidos.length ? 'block' : 'none';
+    progTodos.hidden = partidos.length < 2;
+    listaProgramacion.innerHTML = partidos.map(p => {
+      const { fecha, hora } = horaPeru(p.fecha_hora);
+      const campo = (label, name, value, attrs) => `<div class="form-group"><label>${label}<input name="${name}" value="${safe(value ?? '')}" ${attrs}></label></div>`;
+      return `<div class="prog-item" data-partido="${safe(p.id)}"><h3><small>Categoría ${safe(p.categoria)}${p.grupo ? ` · Grupo ${safe(p.grupo)}` : ''}</small>${safe(p.equipo_local?.nombre || 'Descanso')} vs ${safe(p.equipo_visitante?.nombre || 'Descanso')}</h3><div class="form-grid">
+        ${campo('Fecha', 'fecha', fecha, 'type="date"')}${campo('Hora', 'hora', hora, 'type="time"')}
+        ${campo('Lugar', 'lugar', p.lugar, 'list="lista-lugares" maxlength="100" autocomplete="off"')}${campo('Cancha', 'cancha', p.cancha, 'list="lista-canchas" maxlength="100" autocomplete="off"')}</div></div>`;
+    }).join('') || `<p class="camp-hint">${partidosProgramacion.length ? 'No hay partidos con esta selección.' : 'No hay partidos por jugar en el campeonato actual. Para crearlos, haz el sorteo en Campeonatos.'}</p>`;
+  }
+
+  document.getElementById('btn-aplicar-todos').addEventListener('click', () => {
+    const fecha = document.getElementById('todos-fecha').value, lugar = document.getElementById('todos-lugar').value.trim();
+    if (!fecha && !lugar) return showToast('Elige una fecha o un lugar', true);
+    listaProgramacion.querySelectorAll('[data-partido]').forEach(item => {
+      if (fecha) item.querySelector('[name=fecha]').value = fecha;
+      if (lugar) item.querySelector('[name=lugar]').value = lugar;
+    });
+    showToast('Aplicado a la lista. Falta la hora de cada partido y guardar.');
+  });
+
   btnGuardarProgramacion.addEventListener('click', async () => {
-    btnGuardarProgramacion.innerText = 'Guardando...';
-    let errores = 0;
-
-    for (let i = 0; i < partidosProgramacion.length; i++) {
-      const p = partidosProgramacion[i];
-      const f = document.getElementById(`prog-fecha-${i}`).value;
-      const h = document.getElementById(`prog-hora-${i}`).value;
-      const c = document.getElementById(`prog-cancha-${i}`).value;
-      const l = document.getElementById(`prog-lugar-${i}`).value;
-
-      let isoStr = null;
-      if (f && h) {
-        isoStr = new Date(`${f}T${h}:00`).toISOString();
+    const cambios = [];
+    for (const item of listaProgramacion.querySelectorAll('[data-partido]')) {
+      const partido = partidosProgramacion.find(p => p.id === item.dataset.partido);
+      const valor = name => item.querySelector(`[name=${name}]`).value.trim();
+      const fecha = valor('fecha'), hora = valor('hora'), antes = horaPeru(partido.fecha_hora);
+      if (Boolean(fecha) !== Boolean(hora)) {
+        item.querySelector(fecha ? '[name=hora]' : '[name=fecha]').focus();
+        return showToast(`Completa la ${fecha ? 'hora' : 'fecha'} de ${partido.equipo_local?.nombre} vs ${partido.equipo_visitante?.nombre}`, true);
       }
-
-      const { error } = await supabase
-        .from('partidos')
-        .update({ fecha_hora: isoStr, cancha: c, lugar: l })
-        .eq('id', p.id);
-
-      if (error) errores++;
+      const nuevo = {};
+      if (fecha !== antes.fecha || hora !== antes.hora) nuevo.fecha_hora = fecha ? isoPeru(fecha, hora) : null;
+      if (valor('lugar') !== (partido.lugar || '')) nuevo.lugar = valor('lugar') || null;
+      if (valor('cancha') !== (partido.cancha || '')) nuevo.cancha = valor('cancha') || null;
+      if (Object.keys(nuevo).length) cambios.push({ partido, nuevo });
     }
-
-    btnGuardarProgramacion.innerText = 'Guardar Programación';
-    if (errores > 0) {
-      showToast(`Hubo ${errores} errores al guardar`, true);
-    } else {
-      showToast('Programación guardada con éxito');
+    if (!cambios.length) return showToast('No hay cambios por guardar');
+    btnGuardarProgramacion.disabled = true;
+    btnGuardarProgramacion.textContent = 'Guardando…';
+    const fallidos = [];
+    for (const { partido, nuevo } of cambios) {
+      const { data, error } = await supabase.from('partidos').update(nuevo).eq('id', partido.id).eq('estado', 'PROGRAMADO').select('id');
+      if (error || !data?.length) fallidos.push(partido); else Object.assign(partido, nuevo);
     }
+    btnGuardarProgramacion.disabled = false;
+    btnGuardarProgramacion.textContent = 'Guardar programación';
+    if (fallidos.length) showToast(`${fallidos.length} de ${cambios.length} no se guardaron. Quizá ya empezaron: actualiza e intenta otra vez.`, true);
+    else showToast(`Programación guardada: ${cambios.length} partido${cambios.length === 1 ? '' : 's'}.`);
+    panel.refresh();
   });
 
   // --- TAB: SALVAVIDAS ---
   let equiposCargados = [];
 
+  let torneoActual = null;
+  const opcionesEquipos = lista => lista.map(eq => `<option value="${safe(eq.id)}">${safe(eq.nombre)}</option>`).join('');
+  const selCat = document.getElementById('sel-cat');
+
   async function cargarEquiposParaSelect() {
-    const { data, error } = await supabase.from('equipos').select('id, nombre').order('nombre');
-    if (error) {
-      console.error('Error RLS Equipos:', error.message);
-      showToast('Error al cargar equipos: ' + error.message, true);
-      return;
-    }
-    if (!data) return;
-    
+    const [equiposRes, torneoRes] = await Promise.allSettled([
+      supabase.from('equipos').select('id, nombre').order('nombre'), loadTorneoActual(supabase)
+    ]);
+    torneoActual = torneoRes.value || null;
+    document.getElementById('torneo-actual').textContent = torneoActual
+      ? `${torneoActual.nombre}${torneoActual.finalizado_at ? ' · Finalizado' : ''}` : (torneoRes.reason?.message || 'Sin campeonato activo');
+    const { data, error } = equiposRes.value || { error: equiposRes.reason };
+    if (error) return showToast('No se pudieron cargar los equipos: ' + error.message, true);
     equiposCargados = data;
-    const selectLocal = document.getElementById('sel-local');
-    const selectVisita = document.getElementById('sel-visita');
-    
-    let options = '<option value="">-- Seleccionar --</option>';
-    data.forEach(eq => { options += `<option value="${eq.id}">${eq.nombre}</option>`; });
-    
-    selectLocal.innerHTML = options;
-    selectVisita.innerHTML = options;
-    
-    const regEquipo = document.getElementById('reg-equipo');
-    const dirEquipo = document.getElementById('dir-equipo');
-    const fichaEquipo = document.getElementById('upload-ficha-equipo');
-    if (regEquipo) regEquipo.innerHTML = options;
-    if (dirEquipo) dirEquipo.innerHTML = '<option value="">Todos los Equipos</option>' + options.replace('<option value="">-- Seleccionar --</option>', '');
-    if (fichaEquipo) fichaEquipo.innerHTML = options;
+
+    // Conserva lo elegido cuando la lista se actualiza.
+    const llenar = (id, primera) => {
+      const select = document.getElementById(id), previo = select.value;
+      select.innerHTML = `<option value="">${primera}</option>` + opcionesEquipos(data);
+      select.value = data.some(eq => eq.id === previo) ? previo : '';
+    };
+    llenar('reg-equipo', 'Sin equipo');
+    llenar('dir-equipo', 'Todos los equipos');
+    llenar('upload-ficha-equipo', 'Elige un equipo');
+    const catPrevia = selCat.value;
+    selCat.innerHTML = '<option value="">Elige la categoría</option>' + (torneoActual?.categorias || []).map(c => `<option value="${safe(c)}">${safe(c)}</option>`).join('');
+    selCat.value = torneoActual?.categorias.includes(catPrevia) ? catPrevia : '';
+    renderEquiposPartido();
   }
 
-  document.getElementById('btn-crear').addEventListener('click', async () => {
+  /* Solo ofrece los equipos inscritos en la categoría elegida. */
+  function renderEquiposPartido() {
+    const inscritos = new Set((torneoActual?.inscripciones || []).filter(i => String(i.categoria) === selCat.value).map(i => i.equipo_id));
+    const lista = inscritos.size ? equiposCargados.filter(eq => inscritos.has(eq.id)) : equiposCargados;
+    for (const id of ['sel-local', 'sel-visita']) {
+      const select = document.getElementById(id), previo = select.value;
+      select.innerHTML = '<option value="">Elige el equipo</option>' + opcionesEquipos(lista);
+      select.value = lista.some(eq => eq.id === previo) ? previo : '';
+    }
+  }
+  selCat.addEventListener('change', renderEquiposPartido);
+
+  const btnCrear = document.getElementById('btn-crear');
+  btnCrear.addEventListener('click', async () => {
     const locId = document.getElementById('sel-local').value;
     const visId = document.getElementById('sel-visita').value;
-    const cat = document.getElementById('sel-cat').value;
+    const cat = selCat.value;
     const fecha = document.getElementById('sel-fecha').value;
+    const jornada = Number(document.getElementById('sel-jornada').value);
 
-    if (!locId || !visId) {
-      showToast('Selecciona los dos equipos', true);
-      return;
-    }
-    if (locId === visId) {
-      showToast('Un equipo no puede jugar consigo mismo', true);
-      return;
-    }
+    if (!cat) return showToast('Elige la categoría', true);
+    if (!Number.isInteger(jornada) || jornada < 1 || jornada > 99) return showToast('Escribe el número de jornada', true);
+    if (!locId || !visId) return showToast('Elige los dos equipos', true);
+    if (locId === visId) return showToast('Un equipo no puede jugar consigo mismo', true);
 
-    const payload = {
-      torneo_id: await activeTournamentId(),
-      equipo_local_id: locId,
-      equipo_visitante_id: visId,
-      categoria: cat,
-      estado: 'PROGRAMADO',
-      jornada: parseInt(document.getElementById('sel-jornada')?.value) || 99
-    };
-
-    if (fecha) {
-      payload.fecha_hora = new Date(fecha).toISOString();
-    }
-
-    const { error } = await supabase.from('partidos').insert([payload]);
-
-    if (error) {
-      console.error(error);
-      showToast('Error al inyectar partido', true);
-    } else {
-      showToast('Partido creado y enviado a la Mesa');
+    btnCrear.disabled = true;
+    try {
+      const torneo = await loadTorneoActual(supabase);
+      if (torneo.finalizado_at) throw new Error('El campeonato está finalizado. Reábrelo en Campeonatos para crear partidos.');
+      const { error } = await supabase.from('partidos').insert([{
+        torneo_id: torneo.id, etapa: torneo.etapa, temporada: torneo.temporada,
+        equipo_local_id: locId, equipo_visitante_id: visId, categoria: cat,
+        grupo: grupoDelPartido(torneo, cat, locId, visId), estado: 'PROGRAMADO', jornada,
+        ...(fecha ? { fecha_hora: isoPeru(...fecha.split('T')) } : {})
+      }]);
+      if (error) throw error;
+      showToast('Partido creado. Ya aparece en la mesa.');
       document.getElementById('sel-local').value = '';
       document.getElementById('sel-visita').value = '';
-    }
+      panel.refresh();
+    } catch (error) {
+      showToast('No se creó el partido: ' + error.message, true);
+    } finally { btnCrear.disabled = false; }
   });
 
   // --- TAB: IMPORTAR EXCEL ---
@@ -305,28 +295,30 @@ document.addEventListener('DOMContentLoaded', () => {
   const importPreview = document.getElementById('import-preview');
   let parsedExcelData = [];
 
+  // Los resultados importados pasan por aprobación: solo los oficiales suman en Posiciones.
   const meses = { 'enero':1, 'febrero':2, 'marzo':3, 'abril':4, 'mayo':5, 'junio':6, 'julio':7, 'agosto':8, 'septiembre':9, 'octubre':10, 'noviembre':11, 'diciembre':12 };
 
   function parseSpanishDate(dateStr, timeStr) {
     try {
       // dateStr = "Sábado, 18 de Julio del" o "18/07/"
-      let d = new Date();
+      let d = null, h = 0, m = 0;
       let dFound = false;
 
       const dateStrLow = dateStr.toLowerCase();
-      const match = dateStrLow.match(/(\d+)\s+de\s+([a-z]+)\s+(?:del?|de)\s+(\d+)/);
+      const match = dateStrLow.match(/(\d+)\s+de\s+([a-z]+)\s+(?:del?|de)\s+(\d{4})/);
       if (match) {
         const day = parseInt(match[1]);
         const month = meses[match[2]];
         const year = parseInt(match[3]);
         if (month) {
-          d = new Date(year, month - 1, day);
+          d = [year, month, day];
           dFound = true;
         }
       } else if (dateStr.includes('/')) {
         const parts = dateStr.split('/');
         if (parts.length >= 3) {
-          d = new Date(parseInt(parts[2]), parseInt(parts[1]) - 1, parseInt(parts[0]));
+          const y = parseInt(parts[2]);
+          d = [y < 100 ? 2000 + y : y, parseInt(parts[1]), parseInt(parts[0])];
           dFound = true;
         }
       }
@@ -336,17 +328,16 @@ document.addEventListener('DOMContentLoaded', () => {
         let tLow = timeStr.toLowerCase().replace(/\./g, '').trim();
         const tMatch = tLow.match(/(\d+):(\d+)(?:\s*(a\s*m|p\s*m|am|pm))?/);
         if (tMatch) {
-          let h = parseInt(tMatch[1]);
-          const m = parseInt(tMatch[2]);
+          h = parseInt(tMatch[1]);
+          m = parseInt(tMatch[2]);
           const ampm = tMatch[3] ? tMatch[3].replace(/\s/g, '') : null;
           
           if (ampm === 'pm' && h < 12) h += 12;
           if (ampm === 'am' && h === 12) h = 0;
-          
-          d.setHours(h, m, 0, 0);
         }
       }
-      return dFound ? d.toISOString() : null;
+      const dos = n => String(n).padStart(2, '0');
+      return dFound ? isoPeru(`${d[0]}-${dos(d[1])}-${dos(d[2])}`, `${dos(h)}:${dos(m)}`) : null;
     } catch(e) {
       return null;
     }
@@ -362,7 +353,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const lines = raw.split('\n');
     parsedExcelData = [];
-    let previewHTML = '<strong>Vista previa de la lectura:</strong><br><br>';
+    let previewHTML = '<strong>Esto es lo que se va a importar:</strong>';
     
     // Identificaremos equipos faltantes
     const missingTeams = new Set();
@@ -375,8 +366,8 @@ document.addEventListener('DOMContentLoaded', () => {
       // Si no son suficientes columnas, intentamos con comas (csv fallback)
       const colsDef = cols.length < 5 ? line.split(',') : cols;
       
-      if (colsDef.length < 7) {
-        previewHTML += `<div style="color:red;">Línea ${i+1}: ignorada (columnas insuficientes)</div>`;
+      if (colsDef.length < 9) {
+        previewHTML += `<div>Línea ${i + 1}: ignorada (faltan columnas)</div>`;
         continue;
       }
 
@@ -404,10 +395,15 @@ document.addEventListener('DOMContentLoaded', () => {
 
       let estado = estadoStr;
       if (!['PROGRAMADO', 'EN_VIVO', 'EN_REVISION', 'OFICIAL', 'FINALIZADO', 'SUSPENDIDO'].includes(estado)) {
-        estado = (gl !== null && gv !== null) ? 'FINALIZADO' : 'PROGRAMADO';
+        estado = 'PROGRAMADO';
       }
 
-      if (!localStr || !visitaStr) continue;
+      if (gl !== null && gv !== null && ['PROGRAMADO', 'FINALIZADO'].includes(estado)) estado = 'EN_REVISION';
+      if (!localStr || !visitaStr || localStr === 'LOCAL') continue; // fila vacía o encabezado
+      if (!catStr || localStr === visitaStr) {
+        previewHTML += `<div>Línea ${i + 1}: ignorada (${catStr ? 'el mismo equipo dos veces' : 'falta la categoría'})</div>`;
+        continue;
+      }
 
       let locEq = equiposCargados.find(e => e.nombre.toUpperCase() === localStr);
       let visEq = equiposCargados.find(e => e.nombre.toUpperCase() === visitaStr);
@@ -430,7 +426,7 @@ document.addEventListener('DOMContentLoaded', () => {
         jornada: jornada
       });
 
-      previewHTML += `<div>✔️ [J${jornada}] ${localStr} ${gl !== null ? gl : ''} vs ${gv !== null ? gv : ''} ${visitaStr} (Cat ${catStr})</div>`;
+      previewHTML += `<div>Jornada ${jornada} · Categoría ${safe(catStr)} · ${safe(localStr)} ${gl ?? ''} vs ${gv ?? ''} ${safe(visitaStr)}${isoDate ? '' : ' · sin fecha reconocida'}</div>`;
     }
 
     importPreview.innerHTML = previewHTML;
@@ -438,7 +434,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (parsedExcelData.length > 0) {
       if (missingTeams.size > 0) {
-        importPreview.innerHTML += `<br><strong style="color:#d60d0d;">⚠️ Equipos Nuevos detectados (se crearán automáticamente):</strong><br> - ${Array.from(missingTeams).join('<br> - ')}`;
+        importPreview.innerHTML += `<br><strong>Equipos nuevos. Revisa que no sean nombres mal escritos, porque se crearán:</strong><br>${Array.from(missingTeams).map(safe).join('<br>')}`;
       }
       btnGuardarExcel.style.display = 'block';
     } else {
@@ -466,30 +462,24 @@ document.addEventListener('DOMContentLoaded', () => {
         await cargarEquiposParaSelect(); // recargar
       }
 
-      // 2. Preparar payload de partidos
-      const payload = parsedExcelData.map(p => {
-        const locId = equiposCargados.find(e => e.nombre.toUpperCase() === p.raw_local).id;
-        const visId = equiposCargados.find(e => e.nombre.toUpperCase() === p.raw_visita).id;
-        return {
-          equipo_local_id: locId,
-          equipo_visitante_id: visId,
-          categoria: p.categoria,
-          lugar: p.lugar,
-          cancha: p.cancha,
-          fecha_hora: p.fecha_hora,
-          goles_local: p.goles_local,
-          goles_visitante: p.goles_visitante,
-          estado: p.estado,
-          jornada: p.jornada
-        };
+      // 2. Preparar los partidos con la edición y el grupo que les corresponde
+      const torneo = await loadTorneoActual(supabase);
+      if (torneo.finalizado_at) throw new Error('El campeonato está finalizado. Reábrelo en Campeonatos.');
+      const idDe = nombre => equiposCargados.find(e => e.nombre.toUpperCase() === nombre)?.id;
+      const payload = parsedExcelData.map(({ raw_local, raw_visita, ...p }) => {
+        const equipo_local_id = idDe(raw_local), equipo_visitante_id = idDe(raw_visita);
+        if (!equipo_local_id || !equipo_visitante_id) throw new Error(`No se encontró a ${raw_local} o ${raw_visita}`);
+        return { ...p, equipo_local_id, equipo_visitante_id, torneo_id: torneo.id, etapa: torneo.etapa, temporada: torneo.temporada,
+          grupo: grupoDelPartido(torneo, p.categoria, equipo_local_id, equipo_visitante_id) };
       });
 
       // 3. Insertar partidos
-      const tournamentId = await activeTournamentId();
-      const { error } = await supabase.from('partidos').insert(payload.map(p => ({ ...p, torneo_id: tournamentId, etapa: 'Regional', temporada: 2026 })));
+      const { error } = await supabase.from('partidos').insert(payload);
       if (error) throw new Error(error.message);
+      panel.refresh();
+      cargarEquiposParaSelect();
 
-      showToast(`¡Se importaron ${payload.length} partidos correctamente!`);
+      showToast(`Importación lista: ${payload.length} partido${payload.length === 1 ? '' : 's'}.`);
       importDataText.value = '';
       importPreview.style.display = 'none';
       btnGuardarExcel.style.display = 'none';
@@ -497,7 +487,7 @@ document.addEventListener('DOMContentLoaded', () => {
       console.error(err);
       showToast('Error: ' + err.message, true);
     } finally {
-      btnGuardarExcel.innerText = 'Confirmar e Importar BD';
+      btnGuardarExcel.innerText = 'Confirmar importación';
       btnGuardarExcel.disabled = false;
     }
   });
@@ -518,30 +508,34 @@ document.addEventListener('DOMContentLoaded', () => {
     cargarDirectorio();
   });
 
+  let pedidoDirectorio = 0;
   async function cargarDirectorio() {
     if (!dirResultados) return;
     const contadorEl = document.getElementById('dir-contador');
     if (contadorEl) contadorEl.textContent = 'Calculando...';
-    dirResultados.innerHTML = '<p style="color:rgba(255,255,255,0.5); text-align:center; grid-column: 1 / -1;">Cargando directorio...</p>';
+    dirResultados.innerHTML = '<p class="camp-hint">Cargando directorio...</p>';
     
     let query = supabase.from('personas').select('*, equipos(nombre)').order('apellidos').order('nombres');
     
-    const term = dirSearch.value.trim();
-    if (term) query = query.or(`dni.eq.${term},dni_qr_impreso.eq.${term},apellidos.ilike.%${term}%`);
+    // Comas y paréntesis tienen significado en la consulta; no forman parte de un nombre.
+    const pedido = ++pedidoDirectorio;
+    const term = dirSearch.value.replace(/[,()"\\%*]/g, ' ').trim();
+    if (term) query = query.or(`dni.eq.${term},dni_qr_impreso.eq.${term},apellidos.ilike.%${term}%,nombres.ilike.%${term}%`);
     if (dirRol.value) query = query.eq('rol', dirRol.value);
     if (dirEquipo.value) query = query.eq('equipo_id', dirEquipo.value);
 
     const { data, error } = await query;
+    if (pedido !== pedidoDirectorio) return; // llegó una búsqueda más reciente
 
     if (error) {
-      if (contadorEl) contadorEl.textContent = 'Error';
-      dirResultados.innerHTML = `<p style="color:red; text-align:center; grid-column: 1 / -1;">Error: ${safe(error.message)}</p>`;
+      if (contadorEl) contadorEl.textContent = 'No se pudo cargar';
+      dirResultados.innerHTML = `<p class="camp-hint">Error: ${safe(error.message)}</p>`;
       return;
     }
 
     if (!data || data.length === 0) {
       if (contadorEl) contadorEl.textContent = '0 resultados encontrados';
-      dirResultados.innerHTML = '<p style="color:rgba(255,255,255,0.5); text-align:center; grid-column: 1 / -1;">No hay registros que coincidan.</p>';
+      dirResultados.innerHTML = '<p class="camp-hint">No hay registros que coincidan.</p>';
       return;
     }
 
@@ -550,43 +544,36 @@ document.addEventListener('DOMContentLoaded', () => {
     dirResultados.innerHTML = '';
     data.forEach(p => {
       const card = document.createElement('div');
-      card.style.cssText = 'background: rgba(0,0,0,0.4); border: 1px solid rgba(255,255,255,0.1); border-radius: 12px; padding: 12px; display: flex; gap: 12px; align-items: center; position: relative;';
+      card.className = 'dir-card';
       
       const fotoUrl = `https://uzyqpruqiqubwnqttnwf.supabase.co/storage/v1/object/public/dnis/${p.dni}.jpg`;
-      let rolColor = p.rol === 'JUGADOR' ? '#22c55e' : p.rol === 'DELEGADO' ? '#eab308' : '#3b82f6';
-
       card.innerHTML = `
-        <img src="${safe(fotoUrl)}" style="width: 50px; height: 50px; border-radius: 8px; object-fit: cover; border: 1px solid rgba(255,255,255,0.2);" onerror="this.src='../assets/img/logo.png'; this.style.opacity='0.3';">
-        <div style="flex: 1; min-width: 0;">
-          <h4 style="margin: 0; font-size: 1.1rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--white);">${safe((p.apellidos ? p.apellidos + ", " : "") + (p.nombres || ""))}</h4>
-          <p style="margin: 4px 0 0; font-size: 0.85rem; color: rgba(255,255,255,0.6);">
-            <strong style="color:${rolColor};">${safe(p.rol)}</strong> | DNI: ${safe(p.dni)}
-          </p>
-          <p style="margin: 2px 0 0; font-size: 0.85rem; color: rgba(255,255,255,0.6); white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
-            Eq: ${safe(p.equipos?.nombre || 'Ninguno')} ${p.categorias ? `| Cat: ${safe(p.categorias)}` : ''}
-          </p>
-        </div>
-        <div style="display:flex; flex-direction:column; gap:4px;">
-          <button class="btn-editar" style="background:#3b82f6; color:#fff; border:none; padding:4px 8px; border-radius:4px; cursor:pointer; font-size:0.8rem;">Editar</button>
-        </div>
-      `;
-      
+        <img src="${safe(fotoUrl)}" alt="" loading="lazy">
+        <div><h4>${safe((p.apellidos ? p.apellidos + ', ' : '') + (p.nombres || ''))}</h4>
+          <p>${safe({ JUGADOR: 'Jugador', DELEGADO: 'Delegado', ENTRENADOR: 'Entrenador' }[p.rol] || p.rol)} · DNI ${safe(p.dni)}</p>
+          <p>${safe(p.equipos?.nombre || 'Sin equipo')}${p.categorias ? ` · ${safe(p.categorias)}` : ''}</p></div>
+        <button type="button" class="panel-secondary btn-editar" aria-label="Editar a ${safe(p.nombres)} ${safe(p.apellidos)}">Editar</button>`;
+      card.querySelector('img').addEventListener('error', event => {
+        event.target.src = '../assets/img/logo.png'; event.target.style.opacity = '.3';
+      }, { once: true });
+
       card.querySelector('.btn-editar').addEventListener('click', () => {
         modoEdicion = true;
         document.getElementById('reg-dni').value = p.dni;
         document.getElementById('reg-dni').readOnly = true;
         document.getElementById('reg-nombre').value = p.nombres || '';
         document.getElementById('reg-apellido').value = p.apellidos || '';
+        document.getElementById('reg-rol').value = p.rol || 'JUGADOR';
         document.getElementById('reg-equipo').value = p.equipo_id || '';
         document.getElementById('reg-cat').value = p.categorias || '';
         document.getElementById('reg-nac').value = p.fecha_nacimiento || '';
-        btnGuardarRegistro.innerText = 'ACTUALIZAR PERSONA';
-        btnGuardarRegistro.style.background = '#eab308';
+        btnGuardarRegistro.innerText = 'Guardar cambios';
+        document.getElementById('reg-titulo').textContent = 'Editar persona';
         
         document.getElementById('btn-cancelar-edicion').style.display = 'block';
         document.getElementById('btn-eliminar-registro').style.display = 'block';
 
-        window.scrollTo({ top: formRegistro.offsetTop - 50, behavior: 'smooth' });
+        document.getElementById('reg-titulo').scrollIntoView({ behavior: 'smooth', block: 'start' });
       });
 
       dirResultados.appendChild(card);
@@ -597,8 +584,8 @@ document.addEventListener('DOMContentLoaded', () => {
     formRegistro.reset();
     modoEdicion = false;
     document.getElementById('reg-dni').readOnly = false;
-    btnGuardarRegistro.innerText = 'REGISTRAR PERSONA';
-    btnGuardarRegistro.style.background = '';
+    btnGuardarRegistro.innerText = 'Registrar persona';
+    document.getElementById('reg-titulo').textContent = 'Registrar una persona';
     document.getElementById('btn-cancelar-edicion').style.display = 'none';
     document.getElementById('btn-eliminar-registro').style.display = 'none';
   }
@@ -608,12 +595,12 @@ document.addEventListener('DOMContentLoaded', () => {
   document.getElementById('btn-eliminar-registro')?.addEventListener('click', async () => {
     const dni = document.getElementById('reg-dni').value;
     const nombre = document.getElementById('reg-nombre').value;
-    if(confirm(`⚠️ ATENCIÓN: Estás a punto de eliminar permanentemente a ${nombre} (DNI: ${dni}).\n\n¿Estás absolutamente seguro de continuar?`)) {
+    if(confirm(`¿Eliminar para siempre a ${nombre} (DNI ${dni})? No se puede deshacer.`)) {
       const { error } = await supabase.from('personas').delete().eq('dni', dni);
       if (error) {
-        showToast('Error al eliminar', true);
+        showToast('No se pudo eliminar: ' + error.message, true);
       } else {
-        showToast('Registro eliminado para siempre');
+        showToast('Persona eliminada');
         resetFormulario();
         cargarDirectorio();
       }
@@ -632,12 +619,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const apellidos = document.getElementById('reg-apellido').value.trim();
 
     if (!dni || !nombres || !apellidos) {
-      alert('DNI, Nombres y Apellidos son obligatorios');
-      return;
-    }
-
-    if (modoEdicion) {
-      if(!confirm(`Estás a punto de actualizar los datos de ${nombres} ${apellidos}.\n\n¿Confirmar cambios?`)) return;
+      return showToast('Completa DNI, nombres y apellidos', true);
     }
 
     btnGuardarRegistro.innerText = 'Guardando...';
@@ -663,9 +645,10 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     if (errorObj) {
-      showToast('Error: ' + errorObj.message, true);
+      btnGuardarRegistro.innerText = modoEdicion ? 'Guardar cambios' : 'Registrar persona';
+      showToast(errorObj.code === '23505' ? 'Ya hay una persona registrada con ese DNI' : 'No se guardó: ' + errorObj.message, true);
     } else {
-      showToast(modoEdicion ? '¡Registro Actualizado!' : '¡Registro Creado con Éxito!');
+      showToast(modoEdicion ? 'Datos actualizados' : 'Persona registrada');
       resetFormulario();
       cargarDirectorio();
     }
@@ -732,8 +715,8 @@ document.addEventListener('DOMContentLoaded', () => {
     if (!generandoZipCarnets) {
       btnDescargarZipCarnets.disabled = seleccionados.length === 0;
       btnDescargarZipCarnets.innerHTML = seleccionados.length > 0
-        ? `⬇️ DESCARGAR ${seleccionados.length} CARNET${seleccionados.length === 1 ? '' : 'S'} (.ZIP PDF)`
-        : 'SELECCIONA AL MENOS UN CARNET';
+        ? `Descargar ${seleccionados.length} carnet${seleccionados.length === 1 ? '' : 's'}`
+        : 'Selecciona al menos un carnet';
     }
 
     carnetsSearchInput.disabled = generandoZipCarnets;
@@ -777,7 +760,7 @@ document.addEventListener('DOMContentLoaded', () => {
     btnGenerarCarnets.disabled = true;
     btnDescargarZipCarnets.disabled = true;
     actualizarSeleccionCarnets();
-    btnDescargarZipCarnets.innerText = 'PREPARANDO PDF...';
+    btnDescargarZipCarnets.innerText = 'Preparando PDF…';
     
     try {
       const carnets = carnetsRenderArea.querySelectorAll('.carnet-select-item.is-selected .carnet-box');
@@ -795,7 +778,7 @@ document.addEventListener('DOMContentLoaded', () => {
       
       for (let i = 0; i < carnets.length; i++) {
         const carnet = carnets[i];
-        btnDescargarZipCarnets.innerText = `GENERANDO PDF ${i + 1} DE ${carnets.length}...`;
+        btnDescargarZipCarnets.innerText = `Generando PDF ${i + 1} de ${carnets.length}…`;
         // Export an independent copy so filtering or navigating away cannot hide a PDF.
         const stage = document.createElement('div');
         stage.className = 'carnet-export-staging';
@@ -849,7 +832,7 @@ document.addEventListener('DOMContentLoaded', () => {
         }, i + 1), pdfBlob);
       }
       
-      btnDescargarZipCarnets.innerText = 'COMPRIMIENDO ARCHIVO ZIP...';
+      btnDescargarZipCarnets.innerText = 'Comprimiendo archivo…';
       const content = await zip.generateAsync({ type: 'blob' });
       if (carnetsDownloadReady.hasAttribute('href')) URL.revokeObjectURL(carnetsDownloadReady.href);
       const downloadUrl = URL.createObjectURL(content);
@@ -1027,7 +1010,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (error || !data) {
       pinActual = null;
-      pinDisplay.textContent = 'ERR';
+      pinDisplay.textContent = '—';
       showToast('Error al leer el PIN desde la BD', true);
       return;
     }
@@ -1038,7 +1021,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (btnVerPin) {
     btnVerPin.addEventListener('click', () => {
       if (!pinActual) {
-        showToast('Cargando PIN...', true);
+        showToast('Cargando PIN…');
         cargarPinActual();
         return;
       }
@@ -1055,14 +1038,12 @@ document.addEventListener('DOMContentLoaded', () => {
       if (box.value && i < newPinBoxes.length - 1) {
         newPinBoxes[i + 1].focus();
       }
-      // Focus style
-      box.style.borderColor = box.value ? 'var(--gold)' : 'rgba(255,255,255,0.15)';
     });
     box.addEventListener('keydown', e => {
       if (e.key === 'Backspace' && !box.value && i > 0) {
         newPinBoxes[i - 1].focus();
         newPinBoxes[i - 1].value = '';
-        newPinBoxes[i - 1].style.borderColor = 'rgba(255,255,255,0.15)';
+        newPinBoxes[i - 1].style.borderColor = '';
       }
     });
   });
@@ -1092,12 +1073,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (btnVerPin) btnVerPin.textContent = 'Ver PIN';
         newPinBoxes.forEach(b => {
           b.value = '';
-          b.style.borderColor = 'rgba(255,255,255,0.15)';
+          b.style.borderColor = '';
         });
         showToast(`PIN actualizado a: ${nuevoPin}`);
       }
 
-      btnGuardarPin.textContent = 'GUARDAR NUEVO PIN';
+      btnGuardarPin.textContent = 'Guardar nuevo PIN';
       btnGuardarPin.disabled = false;
     });
   }
@@ -1125,12 +1106,13 @@ document.addEventListener('DOMContentLoaded', () => {
       const { data: inscripcionesEq } = await supabase
         .from('inscripciones_equipos')
         .select('categoria')
-        .eq('equipo_id', equipoId);
+        .eq('equipo_id', equipoId)
+        .eq('torneo_id', torneoActual?.id ?? '00000000-0000-0000-0000-000000000000');
       
       const catsArray = inscripcionesEq ? inscripcionesEq.map(i => i.categoria) : [];
 
       if (catsArray.length === 0) {
-        fichaContainer.innerHTML = '<p style="color:var(--gold);">El equipo no tiene categorías inscritas en la BD.</p>';
+        fichaContainer.innerHTML = '<p class="camp-hint">El equipo no tiene categorías inscritas en el campeonato actual. Agrégalo en Campeonatos.</p>';
         return;
       }
 
@@ -1144,7 +1126,7 @@ document.addEventListener('DOMContentLoaded', () => {
       fichaContainer.innerHTML = '';
 
       if (error) {
-        fichaContainer.innerHTML = '<p style="color:var(--red);">Error consultando Storage. Revisa RLS de SELECT.</p>';
+        fichaContainer.innerHTML = '<p class="camp-hint">No se pudieron consultar las fichas. Reintenta.</p>';
         return;
       }
 
@@ -1156,40 +1138,13 @@ document.addEventListener('DOMContentLoaded', () => {
         const fileUrl = `https://uzyqpruqiqubwnqttnwf.supabase.co/storage/v1/object/public/fichas/${expectedFilename}`;
 
         const card = document.createElement('div');
-        card.style.background = 'rgba(0,0,0,0.3)';
-        card.style.border = `1px solid ${exists ? '#10b981' : '#ef4444'}`;
-        card.style.borderRadius = '12px';
-        card.style.padding = '16px';
-        card.style.display = 'flex';
-        card.style.flexDirection = 'column';
-        card.style.gap = '12px';
-
-        let uiHtml = `
-          <div style="display:flex; justify-content:space-between; align-items:center;">
-            <div style="font-family:'Bebas Neue'; font-size:2rem; color:var(--gold);">${safe(cat)}</div>
-            <div style="color:${exists ? '#10b981' : '#ef4444'}; font-weight:800; font-family:'Barlow Condensed'; font-size:1.1rem; text-transform:uppercase;">
-              ${exists ? '✅ SUBIDA' : '❌ PENDIENTE'}
-            </div>
-          </div>
-        `;
-
-        if (exists) {
-          uiHtml += `
-            <div style="display:flex; gap:8px;">
-              <a href="../fichas/visor.html?v=2&file=${encodeURIComponent(fileUrl + '?t=' + Date.now())}" target="_blank" class="btn-guardar" style="flex:1; background:#3b82f6; text-align:center; text-decoration:none;">VER PDF</a>
-              <button class="btn-guardar btn-delete-ficha" data-filename="${expectedFilename}" style="flex:1; background:#ef4444;">ELIMINAR</button>
-            </div>
-          `;
-        }
-
-        uiHtml += `
-          <div style="border-top:1px solid rgba(255,255,255,0.1); padding-top:12px;">
-            <label style="font-size:0.8rem; color:rgba(255,255,255,0.6); display:block; margin-bottom:4px;">${exists ? 'Reemplazar' : 'Subir'} PDF</label>
-            <input type="file" class="input-dark file-upload-ficha" accept="application/pdf" style="padding:8px; font-size:0.8rem; margin-bottom:8px;">
-            <button class="btn-guardar btn-subir-ficha" data-filename="${expectedFilename}" style="width:100%; padding:10px; font-size:1rem; display:none;">${exists ? 'REEMPLAZAR' : 'SUBIR'} A SUPABASE</button>
-            <div class="ficha-upload-status" style="font-size:0.85rem; text-align:center; font-weight:bold; margin-top:4px;"></div>
-          </div>
-        `;
+        card.className = 'ficha-card';
+        const uiHtml = `
+          <div class="ficha-card-head"><b>${safe(cat)}</b><span class="${exists ? 'ficha-ok' : 'ficha-falta'}">${exists ? 'Subida' : 'Pendiente'}</span></div>
+          ${exists ? `<div class="camp-actions" style="margin:0"><a href="../fichas/visor.html?v=2&file=${encodeURIComponent(fileUrl + '?t=' + Date.now())}" target="_blank" rel="noopener" class="panel-secondary">Ver PDF</a><button type="button" class="btn-peligro btn-delete-ficha">Eliminar</button></div>` : ''}
+          <div class="form-group" style="margin:0"><label>${exists ? 'Reemplazar' : 'Subir'} PDF<input type="file" class="file-upload-ficha" accept="application/pdf"></label></div>
+          <button type="button" class="btn-guardar btn-subir-ficha" style="display:none;">${exists ? 'Reemplazar ficha' : 'Subir ficha'}</button>
+          <div class="ficha-upload-status" role="status"></div>`;
 
         card.innerHTML = uiHtml;
         fichaContainer.appendChild(card);
@@ -1208,8 +1163,7 @@ document.addEventListener('DOMContentLoaded', () => {
         btnSubir.addEventListener('click', async () => {
           if (!selectedFile) return;
           btnSubir.disabled = true;
-          btnSubir.innerText = 'SUBIENDO...';
-          statusEl.style.color = 'var(--gold)';
+          btnSubir.innerText = 'Subiendo…';
           statusEl.innerText = 'Transfiriendo...';
 
           try {
@@ -1223,10 +1177,9 @@ document.addEventListener('DOMContentLoaded', () => {
             fichasPendientes.refresh();
             fichaEquipoSelect.dispatchEvent(new Event('change')); // Refrescar UI
           } catch (err) {
-            statusEl.style.color = '#ef4444';
             statusEl.innerText = 'Error: ' + err.message;
             btnSubir.disabled = false;
-            btnSubir.innerText = 'REINTENTAR';
+            btnSubir.innerText = 'Reintentar';
           }
         });
 
@@ -1234,10 +1187,10 @@ document.addEventListener('DOMContentLoaded', () => {
         if (exists) {
           const btnDelete = card.querySelector('.btn-delete-ficha');
           btnDelete.addEventListener('click', async () => {
-            if (!confirm(`¿ESTÁS ABSOLUTAMENTE SEGURO de eliminar la ficha de la categoría ${cat}?\nEsta acción es irreversible.`)) return;
+            if (!confirm(`¿Eliminar la ficha de la categoría ${cat}? No se puede deshacer.`)) return;
             
             btnDelete.disabled = true;
-            btnDelete.innerText = 'BORRANDO...';
+            btnDelete.innerText = 'Eliminando…';
             
             try {
               const { error: delErr } = await supabase.storage.from('fichas').remove([expectedFilename]);
@@ -1246,9 +1199,9 @@ document.addEventListener('DOMContentLoaded', () => {
               fichasPendientes.refresh();
               fichaEquipoSelect.dispatchEvent(new Event('change')); // Refrescar UI
             } catch (err) {
-              alert('Error al borrar: ' + err.message);
+              showToast('No se eliminó: ' + err.message, true);
               btnDelete.disabled = false;
-              btnDelete.innerText = 'ELIMINAR';
+              btnDelete.innerText = 'Eliminar';
             }
           });
         }

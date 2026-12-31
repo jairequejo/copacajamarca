@@ -9,7 +9,9 @@ import {
 } from "./panel-model.js?v=2";
 
 const TITLES = {
-  inicio: ["Mesa de control", "El campeonato, en tus manos."],
+  inicio: ["Inicio", "Lo que necesita tu atención hoy."],
+  campeonatos: ["Campeonatos", "Crea, edita, sortea y elige cuál se ve en la web."],
+  equipos: ["Equipos", "Nombres y escudos de las academias."],
   partidos: ["Partidos", "Consulta resultados y revisa cada acta."],
   historial: [
     "Mis aprobaciones",
@@ -23,11 +25,11 @@ const TITLES = {
   configuracion: ["Configuración", "Mantén la aplicación al día."],
   programar: ["Programación", "Fechas, horarios y canchas por jornada."],
   eliminatorias: ["Eliminatorias", "Semifinales, final y tercer puesto."],
-  importar: ["Importar fixture", "Carga y comprueba la programación."],
+  importar: ["Importar de Excel", "Carga muchos partidos de una vez."],
   salvavidas: ["Crear partido", "Añade un encuentro al campeonato."],
   directorio: ["Directorio", "Jugadores, delegados y entrenadores."],
   carnets: ["Carnets", "Prepara identificaciones para impresión."],
-  boleteria: ["Boletería", "Consulta ventas y administra el ingreso."],
+  boleteria: ["Boletería", "PIN del lector de carnets de la entrada."],
   fichas: ["Fichas PDF", "Documentos oficiales de los equipos."],
 };
 import { loadPanelMatches } from "./panel-data.js?v=4";
@@ -70,7 +72,7 @@ export function initAdminPanel(client, say) {
         b.dataset.panelTarget === id ||
         (b.closest(".admin-bottom-nav") &&
           b.dataset.panelTarget === "tab-mas" &&
-          !["inicio", "partidos", "historial"].includes(target));
+          !["inicio", "campeonatos", "partidos"].includes(target));
       b.classList.toggle("active", selected);
       b.setAttribute("aria-current", selected ? "page" : "false");
     });
@@ -494,10 +496,11 @@ export function initAdminPanel(client, say) {
       $("panel-account").textContent = value.user.email;
       await refresh();
       const requested = new URLSearchParams(location.search).get("vista");
-      navigate(
-        "tab-" +
-          (TITLES[requested] && $("tab-" + requested) ? requested : "inicio"),
-      );
+      const id = "tab-" + (TITLES[requested] && $("tab-" + requested) ? requested : "inicio");
+      // El clic también carga los datos de la pestaña al recargar la página.
+      const button = document.querySelector(`.tab-btn[data-target="${id}"]`);
+      if (button) button.click();
+      else navigate(id);
     },
     refresh,
   };

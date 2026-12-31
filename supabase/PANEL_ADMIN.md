@@ -43,6 +43,18 @@ Por defecto acepta el dominio Copa Cajamarca y localhost en los puertos 8090 y 8
 o puerto de desarrollo, configurar `ADMIN_ALLOWED_ORIGINS` con orígenes separados
 por comas. CORS complementa la autorización; no la sustituye.
 
+## Campeonatos, equipos y sorteos
+
+Ejecutar completa `migrations/20261230000100_campeonatos_admin.sql` en SQL Editor.
+Puede repetirse y no modifica equipos, partidos ni resultados. Antes de ejecutarla, la pestaña Campeonatos
+muestra los pasos y permite copiar el código; el resto del panel sigue funcionando.
+
+- La web muestra un solo campeonato a la vez. Uno nuevo se crea oculto.
+- El sorteo crea los partidos de una categoría con una tabla o dos grupos. Se puede
+  quitar mientras no haya partidos iniciados ni eliminatorias.
+- Un campeonato finalizado sigue visible, pero no admite equipos ni sorteos hasta reabrirlo.
+- Los resultados importados de Excel quedan por aprobar.
+
 ## Historial y compatibilidad
 
 - El trigger captura la cuenta que oficializa, fecha del servidor, categoría, grupo,

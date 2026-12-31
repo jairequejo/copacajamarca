@@ -390,7 +390,7 @@ document.addEventListener('DOMContentLoaded', () => {
       .eq('equipo_id', eq.id);
     
     viewCategorias.innerHTML = '';
-    const catsArray = inscripcionesEq ? inscripcionesEq.map(i => i.categoria) : [];
+    const catsArray = [...new Set((inscripcionesEq || []).map(i => i.categoria))];
 
     if (catsArray.length === 0) {
       viewCategorias.innerHTML = '<p style="color:#fff;">Este equipo no tiene categorías inscritas.</p>';

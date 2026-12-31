@@ -904,6 +904,7 @@
   <link rel="stylesheet" href="../assets/css/eliminatorias.css?v=19">
   <link rel="stylesheet" href="eliminatorias-admin.css?v=2">
   <link rel="stylesheet" href="admin-shell.css?v=6">
+  <link rel="stylesheet" href="admin-claro.css?v=1">
   <link rel="manifest" href="./manifest.webmanifest">
   <meta name="theme-color" content="#001a4d">
   <link rel="apple-touch-icon" href="../assets/img/apple-touch-icon.png">
@@ -951,11 +952,13 @@
     <header class="admin-header"><a class="admin-mobile-brand" href="/"><img src="../assets/img/logo.png" alt="Copa Cajamarca"></a><div class="admin-header-context"><span>Copa Cajamarca</span><strong>Administración del campeonato</strong></div><div class="admin-account"><span id="panel-account"></span><button type="button" id="btn-logout" class="panel-logout">Salir</button></div></header>
 
     <div class="content-wrapper">
-      <aside class="tabs-container" aria-label="Secciones del administrador"><a class="sidebar-brand" href="/"><img src="../assets/img/logo.png" alt="Copa Cajamarca"><span>Copa<br>Cajamarca<small>Administración</small></span></a><nav><button type="button" class="tab-btn active" data-target="tab-inicio"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/></svg><span>Inicio</span></button><button type="button" class="tab-btn" data-target="tab-partidos"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M3 9h5v6H3m18-6h-5v6h5"/><circle cx="12" cy="12" r="3"/></svg><span>Partidos</span></button><button type="button" class="tab-btn" data-target="tab-historial"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7m2-5v6l4 2"/></svg><span>Mis aprobaciones</span></button><button type="button" class="tab-btn" data-target="tab-mesa"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4m-4 5v2"/></svg><span>Accesos de mesa</span></button><button type="button" class="tab-btn" data-target="tab-eliminatorias"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8v6a4 4 0 0 1-8 0V3Zm0 2H4v2a5 5 0 0 0 5 5m7-7h4v2a5 5 0 0 1-5 5M12 13v5m-4 3h8m-6-3h4v3"/></svg><span>Eliminatorias</span></button><button type="button" class="tab-btn" data-target="tab-programar"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18"/></svg><span>Programación</span></button><button type="button" class="tab-btn" data-target="tab-mas"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg><span>Herramientas</span></button><button type="button" class="tab-btn" data-target="tab-directorio"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m2-15a3 3 0 0 1 0 6m2 3a5 5 0 0 1 2 4v2"/></svg><span>Directorio</span></button><button type="button" class="tab-btn" data-target="tab-fichas"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM15 3v5h4M8 12h8m-8 4h8"/></svg><span>Fichas PDF</span></button><button type="button" class="tab-btn" data-target="tab-carnets"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="10" r="2"/><path d="M4 17a4 4 0 0 1 8 0m2-8h5m-5 4h5"/></svg><span>Carnets</span></button><button type="button" class="tab-btn" data-target="tab-boleteria"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4V5Zm12 0v3m0 3v2m0 3v3"/></svg><span>Boletería</span></button><button type="button" class="tab-btn" data-target="tab-importar"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 15v6h18v-6"/></svg><span>Importar fixture</span></button><button type="button" class="tab-btn" data-target="tab-salvavidas"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8m-4-4h8"/></svg><span>Crear partido</span></button><button type="button" class="tab-btn" data-target="tab-configuracion"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1Z"/><circle cx="12" cy="12" r="3"/></svg><span>Configuración</span></button></nav><a class="sidebar-public" href="/fixture/">Ver el campeonato</a></aside>
+      <aside class="tabs-container" aria-label="Secciones del administrador"><a class="sidebar-brand" href="/"><img src="../assets/img/logo.png" alt="Copa Cajamarca"><span>Copa<br>Cajamarca<small>Administración</small></span></a><nav><p class="nav-group">Campeonato</p><button type="button" class="tab-btn active" data-target="tab-inicio"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/></svg><span>Inicio</span></button><button type="button" class="tab-btn" data-target="tab-campeonatos"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H3v1a4 4 0 0 0 4 4M17 6h4v1a4 4 0 0 1-4 4M12 14v4M8 21h8M9.500 21a2.500 2.500 0 0 1 5 0"/></svg><span>Campeonatos</span></button><button type="button" class="tab-btn" data-target="tab-equipos"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/></svg><span>Equipos</span></button><button type="button" class="tab-btn" data-target="tab-programar"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18"/></svg><span>Programación</span></button><button type="button" class="tab-btn" data-target="tab-partidos"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M3 9h5v6H3m18-6h-5v6h5"/><circle cx="12" cy="12" r="3"/></svg><span>Partidos</span></button><button type="button" class="tab-btn" data-target="tab-eliminatorias"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8v6a4 4 0 0 1-8 0V3Zm0 2H4v2a5 5 0 0 0 5 5m7-7h4v2a5 5 0 0 1-5 5M12 13v5m-4 3h8m-6-3h4v3"/></svg><span>Eliminatorias</span></button><button type="button" class="tab-btn" data-target="tab-historial"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7m2-5v6l4 2"/></svg><span>Mis aprobaciones</span></button><p class="nav-group">Personas</p><button type="button" class="tab-btn" data-target="tab-directorio"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m2-15a3 3 0 0 1 0 6m2 3a5 5 0 0 1 2 4v2"/></svg><span>Directorio</span></button><button type="button" class="tab-btn" data-target="tab-fichas"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM15 3v5h4M8 12h8m-8 4h8"/></svg><span>Fichas PDF</span></button><button type="button" class="tab-btn" data-target="tab-carnets"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="10" r="2"/><path d="M4 17a4 4 0 0 1 8 0m2-8h5m-5 4h5"/></svg><span>Carnets</span></button><p class="nav-group">Accesos</p><button type="button" class="tab-btn" data-target="tab-mesa"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4m-4 5v2"/></svg><span>Accesos de mesa</span></button><button type="button" class="tab-btn" data-target="tab-boleteria"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4V5Zm12 0v3m0 3v2m0 3v3"/></svg><span>Boletería</span></button><p class="nav-group">Más</p><button type="button" class="tab-btn" data-target="tab-salvavidas"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8m-4-4h8"/></svg><span>Crear partido</span></button><button type="button" class="tab-btn" data-target="tab-importar"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 15v6h18v-6"/></svg><span>Importar de Excel</span></button><button type="button" class="tab-btn" data-target="tab-configuracion"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1Z"/><circle cx="12" cy="12" r="3"/></svg><span>Configuración</span></button><button type="button" class="tab-btn" data-target="tab-mas"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg><span>Herramientas</span></button></nav><a class="sidebar-public" href="/fixture/">Ver el campeonato</a></aside>
 
-      <div class="panel-heading"><div><h1 id="panel-title" tabindex="-1">Mesa de control</h1><p id="panel-subtitle">El campeonato, en tus manos.</p></div><button type="button" id="panel-refresh" class="panel-secondary">Actualizar</button></div><p id="panel-connection" class="panel-connection" role="status" aria-live="polite"></p>
+      <div class="panel-heading"><div><h1 id="panel-title" tabindex="-1">Inicio</h1><p id="panel-subtitle">Lo que necesita tu atención hoy.</p></div><button type="button" id="panel-refresh" class="panel-secondary">Actualizar</button></div><p id="panel-connection" class="panel-connection" role="status" aria-live="polite"></p>
 <div id="panel-filters" class="panel-filters"><label for="panel-category">Categoría<select id="panel-category"><option value="">Todas las categorías</option></select></label><label class="panel-search-label" for="panel-search">Buscar partido<input type="search" id="panel-search" placeholder="Equipo, cancha o reclamo" autocomplete="off"></label><label id="panel-status-wrap" for="panel-status" hidden>Estado<select id="panel-status"><option value="">Todos los estados</option><option value="EN_REVISION">Por aprobar</option><option value="EN_VIVO">En vivo</option><option value="PROGRAMADO">Programado</option><option value="OFICIAL">Oficial</option><option value="FINALIZADO">Finalizado</option></select></label></div>
-<section id="tab-inicio" class="tab-content active"><div class="panel-summary"><button data-panel-target="tab-partidos" data-panel-status="EN_REVISION"><b data-count="review">0</b><span>Por aprobar</span></button><button data-panel-target="tab-partidos" data-panel-status="OFICIAL"><b data-count="official">0</b><span>Oficiales</span></button></div><div class="section-heading"><h2>Resultados por revisar</h2><span>La decisión final es tuya</span></div><div id="review-list" class="panel-match-list"></div><div class="section-heading"><h2>Por categoría</h2></div><div id="category-overview" class="category-overview"></div></section>
+<section id="tab-inicio" class="tab-content active"><div class="inicio-torneo"><div><small>Campeonato en la web</small><strong id="torneo-actual">Cargando…</strong></div><button type="button" data-panel-target="tab-campeonatos">Gestionar campeonatos</button></div><div class="panel-summary"><button data-panel-target="tab-partidos" data-panel-status="EN_REVISION"><b data-count="review">0</b><span>Por aprobar</span></button><button data-panel-target="tab-partidos" data-panel-status="OFICIAL"><b data-count="official">0</b><span>Oficiales</span></button></div><div class="section-heading"><h2>Resultados por revisar</h2><span>La decisión final es tuya</span></div><div id="review-list" class="panel-match-list"></div><div class="section-heading"><h2>Por categoría</h2></div><div id="category-overview" class="category-overview"></div></section>
+<section id="tab-campeonatos" class="tab-content"><div id="camp-root"></div></section>
+<section id="tab-equipos" class="tab-content"><div id="equipos-root"></div></section>
 <section id="tab-partidos" class="tab-content"><div class="section-heading"><h2>Actas del campeonato</h2><span id="matches-count"></span></div><div id="matches-list" class="panel-match-list"></div></section>
 
 <section id="tab-historial" class="tab-content"><p id="history-note" class="panel-description" role="status"></p><div id="history-list"></div><button type="button" id="history-more" class="panel-secondary" hidden>Cargar anteriores</button></section>
@@ -968,7 +971,7 @@
     <p class="panel-settings-note">Guarda los cambios pendientes antes de recargar. Tu sesión y los datos guardados se conservan.</p>
   </article>
 </section>
-<section id="tab-mas" class="tab-content"><div class="section-heading"><h2>Organizar el campeonato</h2></div><div class="panel-tools"><button type="button" data-tool-target="tab-mesa"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4m-4 5v2"/></svg><strong>Accesos de mesa</strong><span>Actualiza contraseñas de las mesas.</span></button><button type="button" data-tool-target="tab-programar"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18"/></svg><strong>Programación</strong><span>Fechas, horarios y canchas.</span></button><button type="button" data-tool-target="tab-eliminatorias"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8v6a4 4 0 0 1-8 0V3Zm0 2H4v2a5 5 0 0 0 5 5m7-7h4v2a5 5 0 0 1-5 5M12 13v5m-4 3h8m-6-3h4v3"/></svg><strong>Eliminatorias</strong><span>Resultados y banners del cuadro final.</span></button><button type="button" data-tool-target="tab-directorio"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m2-15a3 3 0 0 1 0 6m2 3a5 5 0 0 1 2 4v2"/></svg><strong>Directorio</strong><span>Jugadores y representantes.</span></button><button type="button" data-tool-target="tab-fichas"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM15 3v5h4M8 12h8m-8 4h8"/></svg><strong>Fichas PDF</strong><span>Consulta y publica documentos.</span></button><button type="button" data-tool-target="tab-carnets"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="10" r="2"/><path d="M4 17a4 4 0 0 1 8 0m2-8h5m-5 4h5"/></svg><strong>Carnets</strong><span>Identificaciones para imprimir.</span></button><button type="button" data-tool-target="tab-boleteria"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4V5Zm12 0v3m0 3v2m0 3v3"/></svg><strong>Boletería</strong><span>Ventas y accesos al recinto.</span></button><button type="button" data-tool-target="tab-importar"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 15v6h18v-6"/></svg><strong>Importar fixture</strong><span>Carga jornadas desde Excel.</span></button><button type="button" data-tool-target="tab-salvavidas"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8m-4-4h8"/></svg><strong>Crear partido</strong><span>Registra un encuentro adicional.</span></button><button type="button" data-tool-target="tab-configuracion"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1Z"/><circle cx="12" cy="12" r="3"/></svg><strong>Configuración</strong><span>Actualiza la aplicación y su versión web.</span></button></div></section>
+<section id="tab-mas" class="tab-content"><div class="section-heading"><h2>Todas las herramientas</h2></div><div class="panel-tools"><button type="button" data-tool-target="tab-equipos"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3l8 3v6c0 5-3.500 8-8 9-4.500-1-8-4-8-9V6z"/></svg><strong>Equipos</strong><span>Nombres y escudos.</span></button><button type="button" data-tool-target="tab-historial"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><strong>Mis aprobaciones</strong><span>Resultados que hiciste oficiales.</span></button><button type="button" data-tool-target="tab-mesa"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V6a4 4 0 0 1 8 0v4m-4 5v2"/></svg><strong>Accesos de mesa</strong><span>Actualiza contraseñas de las mesas.</span></button><button type="button" data-tool-target="tab-programar"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M7 3v4m10-4v4M3 11h18"/></svg><strong>Programación</strong><span>Fechas, horarios y canchas.</span></button><button type="button" data-tool-target="tab-eliminatorias"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M8 3h8v6a4 4 0 0 1-8 0V3Zm0 2H4v2a5 5 0 0 0 5 5m7-7h4v2a5 5 0 0 1-5 5M12 13v5m-4 3h8m-6-3h4v3"/></svg><strong>Eliminatorias</strong><span>Resultados y banners del cuadro final.</span></button><button type="button" data-tool-target="tab-directorio"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3 21v-3a6 6 0 0 1 12 0v3m2-15a3 3 0 0 1 0 6m2 3a5 5 0 0 1 2 4v2"/></svg><strong>Directorio</strong><span>Jugadores y representantes.</span></button><button type="button" data-tool-target="tab-fichas"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3h10l4 4v14H5zM15 3v5h4M8 12h8m-8 4h8"/></svg><strong>Fichas PDF</strong><span>Consulta y publica documentos.</span></button><button type="button" data-tool-target="tab-carnets"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="4" width="20" height="16" rx="2"/><circle cx="8" cy="10" r="2"/><path d="M4 17a4 4 0 0 1 8 0m2-8h5m-5 4h5"/></svg><strong>Carnets</strong><span>Identificaciones para imprimir.</span></button><button type="button" data-tool-target="tab-boleteria"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 5h18v5a2 2 0 0 0 0 4v5H3v-5a2 2 0 0 0 0-4V5Zm12 0v3m0 3v2m0 3v3"/></svg><strong>Boletería</strong><span>PIN del lector de la entrada.</span></button><button type="button" data-tool-target="tab-importar"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v12m-5-5 5 5 5-5M3 15v6h18v-6"/></svg><strong>Importar fixture</strong><span>Carga jornadas desde Excel.</span></button><button type="button" data-tool-target="tab-salvavidas"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v8m-4-4h8"/></svg><strong>Crear partido</strong><span>Registra un encuentro adicional.</span></button><button type="button" data-tool-target="tab-configuracion"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 3h6l1 3 3 1 2 5-2 5-3 1-1 3H9l-1-3-3-1-2-5 2-5 3-1Z"/><circle cx="12" cy="12" r="3"/></svg><strong>Configuración</strong><span>Actualiza la aplicación y su versión web.</span></button></div></section>
       <!-- Pestaña Programar -->
       <div id="tab-eliminatorias" class="tab-content">
         <h2>Eliminatorias</h2>
@@ -980,149 +983,94 @@
       </div>
       <div id="tab-programar" class="tab-content">
         <div class="card">
-          <h2 class="card-header-title">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            PROGRAMAR JORNADA
-          </h2>
-          <div class="prog-row">
-            <input type="number" id="input-jornada" class="input-dark" placeholder="Número de jornada (ej. 2)">
-            <button id="btn-buscar-jornada" class="btn-buscar">Buscar</button>
+          <div class="form-grid">
+            <div class="form-group"><label for="input-jornada">Jornada</label><select id="input-jornada"></select></div>
+            <div class="form-group"><label for="prog-categoria">Categoría</label><select id="prog-categoria"></select></div>
           </div>
-          <div id="lista-programacion" style="color: rgba(255,255,255,0.7); font-size: 1.1rem; text-align: center; padding: 10px 0;"></div>
-          <button id="btn-guardar-programacion" class="btn-guardar" style="display: none; margin-top: 24px;">Guardar programación</button>
+          <div id="prog-todos" class="prog-all" hidden>
+            <h3>Poner lo mismo a todos</h3>
+            <div class="form-grid">
+              <div class="form-group"><label for="todos-fecha">Fecha</label><input type="date" id="todos-fecha"></div>
+              <div class="form-group"><label for="todos-lugar">Lugar</label><input id="todos-lugar" list="lista-lugares" maxlength="100" autocomplete="off"></div>
+              <button type="button" id="btn-aplicar-todos" class="btn-buscar">Aplicar a la lista</button>
+            </div>
+          </div>
+          <div id="lista-programacion" role="status"></div>
+          <button type="button" id="btn-guardar-programacion" class="btn-guardar" style="display:none">Guardar programación</button>
+          <datalist id="lista-lugares"></datalist><datalist id="lista-canchas"><option>C1</option><option>C2</option><option>C3</option><option>PRINCIPAL</option></datalist>
         </div>
       </div>
 
       <!-- Pestaña Importar -->
       <div id="tab-importar" class="tab-content">
-        <div class="card" style="border-left: 4px solid #22c55e;">
-          <h2 class="card-header-title" style="color: #22c55e; border-bottom-color: rgba(34, 197, 94, 0.2);">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
-            IMPORTAR FIXTURE
-          </h2>
-          <p class="help-text">Pega los datos directamente desde Excel. Asume el formato estricto:<br><strong style="color:var(--white);">FECHA, HORA, LUGAR, CANCHA, LOCAL, VS/RES, VISITANTE, CAT, JORNADA.</strong></p>
-          <textarea id="import-data" rows="8" placeholder="Sábado, 18 de Julio del&#9;8:50 a. m.&#9;EL GOLAZO&#9;PRINCIPAL&#9;AAC RETOÑITOS&#9;2 - 2&#9;JR STARS&#9;2014&#9;1"></textarea>
-          <button id="btn-analizar-excel" class="btn-inyectar" style="background: linear-gradient(to bottom, #22c55e, #16a34a) !important; color: white !important;">Analizar Datos</button>
-          <div id="import-preview" style="display:none;"></div>
-          <button id="btn-guardar-excel" class="btn-guardar" style="display: none; margin-top:24px;">Confirmar importación</button>
+        <div class="card">
+          <p class="help-text">Copia las filas en Excel y pégalas aquí. Deben tener estas columnas, en este orden:<br><strong>Fecha, Hora, Lugar, Cancha, Local, vs, Visitante, Categoría, Jornada</strong>. Si ya se jugó, agrega <strong>Goles local, Goles visitante</strong>.</p>
+          <div class="form-group"><label for="import-data">Filas de Excel</label><textarea id="import-data" rows="8" placeholder="Sábado, 13 de Febrero del 2027&#9;8:50 a. m.&#9;El Golazo&#9;C1&#9;EQUIPO A&#9;vs&#9;EQUIPO B&#9;2015&#9;1"></textarea></div>
+          <button type="button" id="btn-analizar-excel" class="btn-inyectar">Revisar datos</button>
+          <div id="import-preview" role="status" style="display:none;"></div>
+          <button type="button" id="btn-guardar-excel" class="btn-guardar" style="display:none;">Confirmar importación</button>
         </div>
       </div>
 
-      <!-- Pestaña Salvavidas -->
+      <!-- Pestaña Crear partido -->
       <div id="tab-salvavidas" class="tab-content">
-        <div class="card" style="border-left: 4px solid var(--red);">
-          <h2 class="card-header-title" style="color: var(--red); border-bottom-color: rgba(214, 13, 13, 0.2);">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"/></svg>
-            CREAR PARTIDO URGENTE
-          </h2>
-          
-          <div class="form-group">
-            <label>Equipo Local</label>
-            <select id="sel-local"><option>Cargando...</option></select>
+        <div class="card">
+          <p class="help-text">Para agregar un partido suelto. Si quieres crear todo el calendario, usa el sorteo en Campeonatos.</p>
+          <div class="form-grid">
+            <div class="form-group"><label for="sel-cat">Categoría</label><select id="sel-cat"></select></div>
+            <div class="form-group"><label for="sel-jornada">Jornada</label><input type="number" id="sel-jornada" min="1" max="99" placeholder="3"></div>
+            <div class="form-group"><label for="sel-local">Equipo local</label><select id="sel-local"><option value="">Cargando…</option></select></div>
+            <div class="form-group"><label for="sel-visita">Equipo visitante</label><select id="sel-visita"><option value="">Cargando…</option></select></div>
+            <div class="form-group"><label for="sel-fecha">Fecha y hora (opcional)</label><input type="datetime-local" id="sel-fecha"></div>
           </div>
-          <div class="form-group">
-            <label>Equipo Visitante</label>
-            <select id="sel-visita"><option>Cargando...</option></select>
-          </div>
-          <div class="form-group">
-            <label>Categoría</label>
-            <select id="sel-cat">
-              <option value="2011">2011</option>
-              <option value="2012">2012</option>
-              <option value="2013">2013</option>
-              <option value="2014">2014</option>
-              <option value="2015">2015</option>
-              <option value="2016">2016</option>
-              <option value="2017">2017</option>
-              <option value="2018">2018</option>
-            </select>
-          </div>
-          <div class="form-group">
-            <label>Fecha y Hora (Opcional)</label>
-            <input type="datetime-local" id="sel-fecha">
-          </div>
-
-          <div class="form-group">
-            <label>Jornada</label>
-            <input type="number" id="sel-jornada" min="1" max="99" placeholder="EJ: 3">
-          </div>
-
-          <button id="btn-crear" class="btn-inyectar" style="background: linear-gradient(to bottom, #ef4444, #dc2626) !important; color: white !important; margin-top: 32px;">Crear partido</button>
+          <button type="button" id="btn-crear" class="btn-inyectar">Crear partido</button>
         </div>
       </div>
 
       <!-- Pestaña Directorio -->
       <div id="tab-directorio" class="tab-content">
-        <div class="card" style="border-left: 4px solid #3b82f6;">
-          <h2 class="card-header-title" style="color: #60a5fa; border-bottom-color: rgba(59,130,246,0.2);">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
-            DIRECTORIO Y REGISTRO
-          </h2>
-          
-          <div style="background: rgba(0,0,0,0.3); padding: 16px; border-radius: 12px; margin-bottom: 24px; border: 1px solid rgba(255,255,255,0.05);">
-            <h3 style="font-family:'Barlow Condensed'; color:var(--gold); margin-bottom:12px; letter-spacing:0.05em; font-size:1.1rem;">NUEVO REGISTRO</h3>
-            <form id="form-registro" style="display:grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 16px;">
-              <div class="form-group" style="margin-bottom:0;"><label>DNI / Doc.</label><input type="text" id="reg-dni" class="input-dark" maxlength="12" required></div>
-              <div class="form-group" style="margin-bottom:0;"><label>Apellidos</label><input type="text" id="reg-apellido" class="input-dark" required></div>
-              <div class="form-group" style="margin-bottom:0;"><label>Nombres</label><input type="text" id="reg-nombre" class="input-dark" required></div>
-              <div class="form-group" style="margin-bottom:0;"><label>Rol</label>
-                <select id="reg-rol" class="input-dark" required>
-                  <option value="JUGADOR">Jugador</option>
-                  <option value="DELEGADO">Delegado</option>
-                  <option value="ENTRENADOR">Entrenador</option>
-                </select>
-              </div>
-              <div class="form-group" style="margin-bottom:0;"><label>Equipo</label><select id="reg-equipo" class="input-dark"></select></div>
-              <div class="form-group" style="margin-bottom:0;"><label>F. Nacimiento (Jugadores)</label><input type="date" id="reg-nac" class="input-dark"></div>
-              <div class="form-group" style="margin-bottom:0;"><label>Categoría(s) (Ej: 2014, 2015)</label><input type="text" id="reg-cat" class="input-dark"></div>
-              <div style="grid-column: 1 / -1; display:flex; flex-wrap:wrap; gap:8px; margin-top:8px;">
-                <button type="submit" class="btn-guardar" style="flex:1 1 100%; min-width:200px;">Registrar persona</button>
-                <button type="button" id="btn-cancelar-edicion" style="display:none; flex:1 1 45%; background:#6b7280; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600; padding:12px;">Cancelar</button>
-                <button type="button" id="btn-eliminar-registro" style="display:none; flex:1 1 45%; background:#ef4444; color:white; border:none; border-radius:8px; cursor:pointer; font-weight:600; padding:12px;">ELIMINAR</button>
-              </div>
-            </form>
+        <div class="card">
+          <h3>Buscar personas</h3>
+          <div class="form-grid">
+            <div class="form-group"><label for="dir-search">DNI, nombre o apellido</label><input type="search" id="dir-search" autocomplete="off"></div>
+            <div class="form-group"><label for="dir-rol">Rol</label><select id="dir-rol"><option value="">Todos</option><option value="JUGADOR">Jugadores</option><option value="DELEGADO">Delegados</option><option value="ENTRENADOR">Entrenadores</option></select></div>
+            <div class="form-group"><label for="dir-equipo">Equipo</label><select id="dir-equipo"><option value="">Todos los equipos</option></select></div>
           </div>
-
-          <div style="background: rgba(0,0,0,0.3); padding: 16px; border-radius: 12px; margin-bottom: 24px; border: 1px solid rgba(255,255,255,0.05);">
-            <h3 style="font-family:'Barlow Condensed'; color:rgba(255,255,255,0.8); margin-bottom:12px; letter-spacing:0.05em; font-size:1.1rem;">FILTRAR DIRECTORIO</h3>
-            <div class="prog-row" style="margin-bottom:0;">
-              <input type="text" id="dir-search" class="input-dark" placeholder="Buscar por DNI o Nombre" style="flex:2;">
-              <select id="dir-rol" class="input-dark" style="flex:1;">
-                <option value="">Todos</option>
-                <option value="JUGADOR">Jugadores</option>
-                <option value="DELEGADO">Delegados</option>
-                <option value="ENTRENADOR">Entrenadores</option>
-              </select>
-              <select id="dir-equipo" class="input-dark" style="flex:1;">
-                <option value="">Todos</option>
-              </select>
+          <p id="dir-contador" class="camp-hint" role="status"></p>
+          <div id="dir-resultados" class="dir-grid" style="max-height:560px; overflow-y:auto; margin-top:14px;"></div>
+        </div>
+        <div class="card">
+          <h3 id="reg-titulo">Registrar una persona</h3>
+          <form id="form-registro" class="form-grid">
+            <div class="form-group"><label for="reg-dni">DNI o documento</label><input type="text" id="reg-dni" maxlength="12" required autocomplete="off"></div>
+            <div class="form-group"><label for="reg-apellido">Apellidos</label><input type="text" id="reg-apellido" required autocomplete="off"></div>
+            <div class="form-group"><label for="reg-nombre">Nombres</label><input type="text" id="reg-nombre" required autocomplete="off"></div>
+            <div class="form-group"><label for="reg-rol">Rol</label><select id="reg-rol" required><option value="JUGADOR">Jugador</option><option value="DELEGADO">Delegado</option><option value="ENTRENADOR">Entrenador</option></select></div>
+            <div class="form-group"><label for="reg-equipo">Equipo</label><select id="reg-equipo"></select></div>
+            <div class="form-group"><label for="reg-nac">Fecha de nacimiento (jugadores)</label><input type="date" id="reg-nac"></div>
+            <div class="form-group"><label for="reg-cat">Categorías, separadas por coma</label><input type="text" id="reg-cat" placeholder="2014, 2015" autocomplete="off"></div>
+            <div class="form-wide">
+              <button type="submit" class="btn-guardar">Registrar persona</button>
+              <div class="camp-actions"><button type="button" id="btn-cancelar-edicion" class="panel-secondary" style="display:none;">Cancelar</button>
+              <button type="button" id="btn-eliminar-registro" class="btn-peligro" style="display:none;">Eliminar persona</button></div>
             </div>
-          </div>
-          <p id="dir-contador" style="color:var(--gold); font-size:0.95rem; font-weight:bold; margin-bottom:12px; text-transform:uppercase; letter-spacing:0.05em;"></p>
-
-          <div id="dir-resultados" style="display:grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap:12px; max-height:500px; overflow-y:auto; padding-right:8px;">
-            <p style="color:rgba(255,255,255,0.5); text-align:center; grid-column: 1 / -1;">Cargando directorio...</p>
-          </div>
+          </form>
         </div>
       </div>
 
       <!-- Pestaña Carnets -->
       <div id="tab-carnets" class="tab-content">
-        <div class="card" style="border-left: 4px solid #10b981;">
-          <h2 class="card-header-title" style="color: #34d399; border-bottom-color: rgba(52,211,153,0.2);">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-            GENERADOR DE CARNETS
-          </h2>
+        <div class="card">
           <p class="help-text" style="margin-bottom:16px;">
             Genera identificaciones oficiales (8.56cm x 5.4cm) para Jugadores, Delegados y Entrenadores de los equipos activos. 
             El documento final se descargará como un archivo .zip que contendrá un PDF individual para cada carnet con tamaño de tarjeta de crédito (CR80) listos para impresión.
           </p>
           
-          <div style="background: rgba(0,0,0,0.3); padding: 16px; border-radius: 12px; margin-bottom: 24px; border: 1px solid rgba(255,255,255,0.05);">
-             <button id="btn-generar-carnets" class="vault-btn" style="width:100%; margin-top:0; background:linear-gradient(to bottom, #10b981, #059669); color:#fff; border-color:#047857; text-shadow:none;">
+          <div>
+             <button id="btn-generar-carnets" class="vault-btn">
                Preparar lote de carnets
              </button>
-             <p id="carnets-status" role="status" aria-live="polite" style="color:rgba(255,255,255,0.5); text-align:center; margin-top:12px; font-size:0.9rem; display:none;">Cargando base de datos...</p>
+             <p id="carnets-status" role="status" aria-live="polite" style=" text-align:center; margin-top:12px; font-size:0.9rem; display:none;">Cargando base de datos...</p>
           </div>
 
           <div id="carnets-preview-container" style="display:none;">
@@ -1136,15 +1084,15 @@
               <p id="carnets-selection-summary" class="carnets-selection-summary" aria-live="polite"></p>
             </div>
             <div style="display:flex; justify-content:center; gap:10px; margin-bottom:24px;">
-              <button id="btn-descargar-zip-carnets" class="btn-guardar" style="width:100%; max-width:500px; background:#eab308; color:#000; font-size:1.2rem; box-shadow:0 0 20px rgba(234,179,8,0.4);">
-                 ⬇️ DESCARGAR CARNETS SELECCIONADOS (.ZIP PDF)
+              <button id="btn-descargar-zip-carnets" class="btn-guardar">
+                 Descargar carnets
               </button>
             </div>
-            <p style="color:rgba(255,255,255,0.6); text-align:center; margin-top:-16px; margin-bottom:16px; font-size:0.9rem;">
-              * Se descargará un archivo .zip con un PDF individual por cada carnet seleccionado (tamaño CR80 - Tarjeta de Crédito).
+            <p style=" text-align:center; margin-bottom:16px;">
+              Se descargará un archivo .zip con un PDF individual por cada carnet seleccionado (tamaño CR80 - Tarjeta de Crédito).
             </p>
             <a id="carnets-download-ready" class="carnets-download-ready" hidden>Descargar archivo preparado</a>
-            <div style="text-align:center; color:var(--gold); font-family:'Barlow Condensed'; letter-spacing:0.1em; margin-bottom:12px;">VISTA PREVIA DEL DOCUMENTO:</div>
+            <div style="text-align:center; font-weight:600; margin-bottom:12px;">Vista previa</div>
             <div id="carnets-render-area" style="background:#fff; color:#000; padding:20px; border-radius:8px; display:flex; flex-wrap:wrap; gap:10px; justify-content:center;">
               <!-- Se inyectan carnets aquí -->
               <p id="carnets-empty-search">No hay carnets que coincidan con la búsqueda.</p>
@@ -1155,85 +1103,29 @@
 
       <!-- Pestaña Boletería -->
       <div id="tab-boleteria" class="tab-content">
-        <div class="card" style="border-left: 4px solid #7c3aed;">
-          <h2 class="card-header-title" style="color: #a78bfa; border-bottom-color: rgba(124,58,237,0.2);">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="1" y="4" width="22" height="16" rx="2" ry="2"/><line x1="1" y1="10" x2="23" y2="10"/></svg>
-            CONFIGURAR PIN DE BOLETERÍA
-          </h2>
-          <p class="help-text" style="margin-bottom:28px;">
-            Este PIN de <strong style="color:#fff;">4 dígitos</strong> protege el acceso al escáner QR de la boletería. 
-            Cámbialo antes de cada jornada para mayor seguridad.
-          </p>
-
-          <!-- PIN actual -->
-          <div class="form-group">
-            <label>PIN Actual (en base de datos)</label>
-            <div style="display:flex; align-items:center; gap:12px;">
-              <div id="pin-display" style="
-                font-family:'Bebas Neue',sans-serif; font-size:3rem; letter-spacing:.4em;
-                color:var(--gold); background:rgba(0,0,0,0.5); border:2px solid rgba(255,186,0,0.3);
-                border-radius:12px; padding:12px 28px; min-width:140px; text-align:center;
-              ">••••</div>
-              <button id="btn-ver-pin" style="
-                background:rgba(255,255,255,0.08); color:#fff; border:1px solid rgba(255,255,255,0.2);
-                padding:14px 20px; border-radius:10px; font-family:'Barlow Condensed',sans-serif;
-                font-weight:800; font-size:1rem; text-transform:uppercase; letter-spacing:.08em;
-                cursor:pointer; transition:background .2s; min-height:52px;
-              ">Ver PIN</button>
-            </div>
-          </div>
-
-          <!-- Nuevo PIN -->
-          <div class="form-group" style="margin-top:8px;">
-            <label>Nuevo PIN (4 dígitos)</label>
-            <div style="display:flex; gap:10px; margin-bottom:16px;" id="new-pin-grid">
-              <input type="tel" class="new-pin-box" maxlength="1" pattern="[0-9]" inputmode="numeric" autocomplete="off"
-                style="width:64px;height:72px;background:rgba(0,0,0,0.5);border:2px solid rgba(255,255,255,0.15);
-                color:var(--gold);border-radius:10px;font-family:'Bebas Neue',sans-serif;font-size:2.4rem;
-                text-align:center;outline:none;transition:all .2s;">
-              <input type="tel" class="new-pin-box" maxlength="1" pattern="[0-9]" inputmode="numeric" autocomplete="off"
-                style="width:64px;height:72px;background:rgba(0,0,0,0.5);border:2px solid rgba(255,255,255,0.15);
-                color:var(--gold);border-radius:10px;font-family:'Bebas Neue',sans-serif;font-size:2.4rem;
-                text-align:center;outline:none;transition:all .2s;">
-              <input type="tel" class="new-pin-box" maxlength="1" pattern="[0-9]" inputmode="numeric" autocomplete="off"
-                style="width:64px;height:72px;background:rgba(0,0,0,0.5);border:2px solid rgba(255,255,255,0.15);
-                color:var(--gold);border-radius:10px;font-family:'Bebas Neue',sans-serif;font-size:2.4rem;
-                text-align:center;outline:none;transition:all .2s;">
-              <input type="tel" class="new-pin-box" maxlength="1" pattern="[0-9]" inputmode="numeric" autocomplete="off"
-                style="width:64px;height:72px;background:rgba(0,0,0,0.5);border:2px solid rgba(255,255,255,0.15);
-                color:var(--gold);border-radius:10px;font-family:'Bebas Neue',sans-serif;font-size:2.4rem;
-                text-align:center;outline:none;transition:all .2s;">
-            </div>
-            <button id="btn-guardar-pin" style="
-              background: linear-gradient(to bottom, #8b5cf6, #7c3aed) !important;
-              color: white !important; border: none !important;
-              font-family:'Barlow Condensed',sans-serif; font-weight:900; font-size:1.2rem;
-              letter-spacing:.08em; text-transform:uppercase; padding:16px 24px;
-              border-radius:12px; cursor:pointer; min-height:56px;
-              transition:transform .15s, box-shadow .15s; box-shadow:0 4px 16px rgba(124,58,237,.3);
-              width:100%; display:block; text-align:center;
-            ">GUARDAR NUEVO PIN</button>
-          </div>
+        <div class="card">
+          <p class="help-text">Este PIN de 4 dígitos protege el lector de carnets de la entrada. Cámbialo antes de cada jornada.</p>
+          <h3>PIN actual</h3>
+          <div class="pin-row"><div id="pin-display">••••</div><button type="button" id="btn-ver-pin" class="btn-buscar">Ver PIN</button></div>
+          <h3 style="margin-top:26px">Nuevo PIN</h3>
+          <div class="form-group pin-row" id="new-pin-grid"><input type="tel" class="new-pin-box" maxlength="1" pattern="[0-9]" inputmode="numeric" autocomplete="off" aria-label="Dígito 1"><input type="tel" class="new-pin-box" maxlength="1" pattern="[0-9]" inputmode="numeric" autocomplete="off" aria-label="Dígito 2"><input type="tel" class="new-pin-box" maxlength="1" pattern="[0-9]" inputmode="numeric" autocomplete="off" aria-label="Dígito 3"><input type="tel" class="new-pin-box" maxlength="1" pattern="[0-9]" inputmode="numeric" autocomplete="off" aria-label="Dígito 4"></div>
+          <button type="button" id="btn-guardar-pin" class="btn-guardar">Guardar nuevo PIN</button>
         </div>
       </div>
       <!-- Pestaña Fichas -->
       <div id="tab-fichas" class="tab-content">
         <section class="card pending-section" aria-labelledby="pending-title">
           <div class="pending-header">
-            <h2 id="pending-title">FICHAS PDF PENDIENTES</h2>
+            <h2 id="pending-title">Fichas PDF pendientes</h2>
             <span class="pending-count" id="pending-count">—</span>
           </div>
           <div id="pending-content" class="pending-message" role="status">Verificando fichas publicadas...</div>
         </section>
-        <div class="card" style="border-left: 4px solid var(--gold);">
-          <h2 class="card-header-title" style="color: var(--gold); border-bottom-color: rgba(255, 186, 0, 0.2);">
-            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="12" y1="18" x2="12" y2="12"/><line x1="9" y1="15" x2="15" y2="15"/></svg>
-            GESTOR DE FICHAS PDF
-          </h2>
+        <div class="card">
           <p class="help-text">Selecciona un equipo para ver el estado de sus fichas por categoría. Podrás visualizar, subir o eliminar las fichas existentes.</p>
           
           <div class="form-group" style="margin-bottom: 24px;">
-            <label>1. Selecciona el Equipo</label>
+            <label for="upload-ficha-equipo">Equipo</label>
             <select id="upload-ficha-equipo" class="input-dark"><option>Cargando...</option></select>
           </div>
 
@@ -1246,12 +1138,12 @@
   </div>
 
 
-<nav class="admin-bottom-nav" aria-label="Navegación del administrador"><button type="button" data-panel-target="tab-inicio" aria-current="page"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/></svg><span>Inicio</span></button><button type="button" data-panel-target="tab-partidos" aria-current="false"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M3 9h5v6H3m18-6h-5v6h5"/><circle cx="12" cy="12" r="3"/></svg><span>Partidos</span></button><button type="button" data-panel-target="tab-historial" aria-current="false"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2 7M3 4v7h7m2-5v6l4 2"/></svg><span>Historial</span></button><button type="button" data-panel-target="tab-mas" aria-current="false"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg><span>Más</span></button></nav>
+<nav class="admin-bottom-nav" aria-label="Navegación del administrador"><button type="button" data-panel-target="tab-inicio" aria-current="page"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m3 10 9-7 9 7v10H3z"/><path d="M9 20v-7h6v7"/></svg><span>Inicio</span></button><button type="button" data-panel-target="tab-campeonatos" aria-current="false"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 4h10v5a5 5 0 0 1-10 0zM7 6H3v1a4 4 0 0 0 4 4M17 6h4v1a4 4 0 0 1-4 4M12 14v4M8 21h8M9.500 21a2.500 2.500 0 0 1 5 0"/></svg><span>Campeonatos</span></button><button type="button" data-panel-target="tab-partidos" aria-current="false"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M12 4v16M3 9h5v6H3m18-6h-5v6h5"/><circle cx="12" cy="12" r="3"/></svg><span>Partidos</span></button><button type="button" data-panel-target="tab-mas" aria-current="false"><svg xmlns="http://www.w3.org/2000/svg" width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" focusable="false" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="5" cy="12" r="1"/><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/></svg><span>Más</span></button></nav>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
   <script src="../assets/js/qrcode.min.js"></script>
-  <script type="module" src="admin.js?v=72"></script>
+  <script type="module" src="admin.js?v=73"></script>
 </body>
 </html>

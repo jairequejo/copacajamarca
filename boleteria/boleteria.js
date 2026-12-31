@@ -718,7 +718,7 @@ async function selectGaleriaEquipo(eq) {
     .eq('equipo_id', eq.id);
   
   fichasViewCats.innerHTML = '';
-  const catsArray = inscripcionesEq ? inscripcionesEq.map(i => i.categoria) : [];
+  const catsArray = [...new Set((inscripcionesEq || []).map(i => i.categoria))];
 
   if (catsArray.length === 0) {
     fichasViewCats.innerHTML = '<p style="color:#fff;grid-column:1/-1;text-align:center;">No tiene categorías inscritas.</p>';

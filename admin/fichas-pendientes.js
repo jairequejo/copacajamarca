@@ -15,13 +15,15 @@ export function initFichasPendientes(supabase) {
     pendingContent.className = 'pending-message';
     pendingContent.textContent = 'Verificando fichas publicadas...';
     try {
+      const { data: torneo, error: torneoError } = await supabase.from('view_torneo_activo').select('id').single();
+      if (torneoError) throw torneoError;
       const [
         { data: equipos, error: equiposError },
         { data: inscripciones, error: inscripcionesError },
         { data: posiciones, error: posicionesError }
       ] = await Promise.all([
         supabase.from('equipos').select('id, nombre, logo_url').order('nombre'),
-        supabase.from('inscripciones_equipos').select('equipo_id, categoria'),
+        supabase.from('inscripciones_equipos').select('equipo_id, categoria').eq('torneo_id', torneo.id),
         supabase.from('view_posiciones').select('categoria, grupo, equipo_id, pj, pts, dg, gf')
       ]);
 
@@ -92,7 +94,8 @@ export function initFichasPendientes(supabase) {
       const teamRows = posiciones.filter(row =>
         String(row.categoria) === categoria && row.equipo_id === item.equipo.id
       );
-      const standing = categoria === '2014'
+      const conGrupos = posiciones.some(row => String(row.categoria) === categoria && row.grupo);
+      const standing = conGrupos
         ? teamRows.find(row => row.grupo)
         : teamRows.find(row => !row.grupo);
 
@@ -103,10 +106,10 @@ export function initFichasPendientes(supabase) {
         };
       }
 
-      const cutoff = categoria === '2014' ? 2 : 4;
+      const cutoff = conGrupos ? 2 : 4;
       const pool = posiciones.filter(row => {
         if (String(row.categoria) !== categoria) return false;
-        if (categoria === '2014') return row.grupo === standing.grupo;
+        if (conGrupos) return row.grupo === standing.grupo;
         return !row.grupo;
       }).sort(sortStandings);
       const rank = pool.findIndex(row => row.equipo_id === item.equipo.id) + 1;
@@ -155,7 +158,7 @@ export function initFichasPendientes(supabase) {
 
     pendingContent.className = 'pending-table-wrap';
     pendingContent.innerHTML = `
-      <div class="pending-rule">Clasifican los 4 primeros por categoría; en 2014 clasifican los 2 primeros de cada grupo.</div>
+      <div class="pending-rule">Clasifican los 4 primeros de cada categoría. Si hay dos grupos, los 2 primeros de cada uno.</div>
       <table class="pending-table">
         <thead>
           <tr>
