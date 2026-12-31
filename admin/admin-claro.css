@@ -147,3 +147,14 @@
   .camp-groups.is-reveal li { animation: camp-sale .5s cubic-bezier(.2,.8,.2,1) both; animation-delay: calc(var(--i) * .16s); }
   @keyframes camp-sale { from { opacity: 0; transform: translateY(-14px) scale(.94); } }
 }
+
+/* Ingreso: 16px evita el zoom automático del iPhone. */
+.page-admin .vault-input { font-size: 1rem; }
+.page-admin .btn-reveal { right: 4px; width: 44px; height: 44px; display: grid; place-items: center; }
+
+/* Textos que en el celular quedaban demasiado pequeños. */
+#dashboard .admin-header-context strong, #dashboard .section-heading > span { font-size: .85rem; }
+#dashboard :is(.ko-status, .ko-rule, .ko-footnote) { font-size: .92rem; line-height: 1.4; }
+#dashboard .ko-match > h3 { font-size: .8rem; letter-spacing: -.01em; text-transform: none; }
+#dashboard :is(.ko-match-info, .ko-champion small) { font-size: .78rem; letter-spacing: 0; line-height: 1.25; }
+#dashboard .ko-team-name { font-size: .85rem; }

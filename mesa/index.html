@@ -25,667 +25,78 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Barlow+Condensed:wght@600;700;800;900&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet" />
-  <style>
-    :root {
-      --navy: #001a4d;
-      --gold: #ffba00;
-      --gold-dark: #f1a200;
-      --red: #d60d0d;
-      --white: #ffffff;
-      --bg-color: #eef2f7;
-    }
-    
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-    html { -webkit-text-size-adjust: 100%; }
-    * { -webkit-tap-highlight-color: transparent; }
-
-    body {
-      background: var(--navy);
-      background-image: repeating-linear-gradient(-45deg, transparent 0, transparent 28px, rgba(255,255,255,.014) 28px, rgba(255,255,255,.014) 29px);
-      min-height: 100dvh;
-      font-family: 'Barlow', sans-serif;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      -webkit-font-smoothing: antialiased;
-    }
-
-    ::placeholder { color: rgba(255,255,255,0.4); }
-
-    /* ── LOGIN ── */
-    #login-view {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      max-width: 420px;
-      background: linear-gradient(160deg, rgba(255,255,255,0.08) 0%, rgba(0,0,0,0.3) 100%);
-      border: 1px solid rgba(255,186,0,0.25);
-      border-bottom: 4px solid rgba(255,186,0,0.5);
-      border-radius: 20px;
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      padding: 44px 32px 40px;
-      text-align: center;
-      margin: auto;
-      margin-top: max(8vh, 32px);
-      box-shadow: 0 24px 60px rgba(0,0,0,0.5), inset 0 1px 0 rgba(255,255,255,0.1);
-    }
-
-    .login-logo {
-      width: 90px; height: 90px;
-      border-radius: 50%;
-      background: #fff;
-      object-fit: cover;
-      margin: 0 auto 20px;
-      display: block;
-      box-shadow: 0 0 0 3px rgba(255,186,0,.5), 0 8px 24px rgba(0,0,0,.4);
-    }
-    .logo-fallback {
-      width: 90px; height: 90px;
-      border-radius: 50%;
-      background: var(--navy);
-      border: 3px solid var(--gold);
-      margin: 0 auto 20px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 2rem;
-      color: var(--gold);
-      box-shadow: 0 8px 24px rgba(0,0,0,.4);
-    }
-
-    .role-badge {
-      display: inline-flex;
-      align-items: center;
-      gap: 8px;
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: .8rem;
-      font-weight: 800;
-      letter-spacing: .12em;
-      text-transform: uppercase;
-      color: var(--gold);
-      background: rgba(255,186,0,.15);
-      border: 1px solid rgba(255,186,0,.3);
-      padding: 6px 16px;
-      border-radius: 999px;
-      margin-bottom: 20px;
-    }
-    .pulse-dot {
-      width: 8px; height: 8px;
-      border-radius: 50%;
-      background: var(--gold);
-      flex-shrink: 0;
-      animation: pulse 1.5s ease-in-out infinite;
-    }
-    @keyframes pulse { 0%,100%{opacity:1;transform:scale(1)} 50%{opacity:.4;transform:scale(.7)} }
-
-    .login-title {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 3.2rem;
-      color: #fff;
-      letter-spacing: .04em;
-      line-height: .9;
-      margin-bottom: 6px;
-    }
-    .login-title span { color: var(--gold); }
-    .login-sub {
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: .85rem;
-      font-weight: 700;
-      letter-spacing: .1em;
-      text-transform: uppercase;
-      color: rgba(255,255,255,.5);
-      margin-bottom: 32px;
-    }
-
-    #email-input, #pass-input {
-      display: block;
-      width: 100%;
-      background: rgba(0,0,0,0.3);
-      border: 1px solid rgba(255,255,255,.15);
-      color: #fff;
-      border-radius: 10px;
-      padding: 16px 48px 16px 20px;
-      font-size: 1.05rem;
-      font-family: 'Barlow', sans-serif;
-      outline: none;
-      margin-bottom: 16px;
-      transition: border-color .2s, background .2s;
-    }
-    #email-input:focus, #pass-input:focus { 
-      border-color: var(--gold); 
-      background: rgba(0,0,0,0.5); 
-    }
-
-    .field-wrap { position: relative; margin-bottom: 16px; }
-    .field-wrap #pass-input { margin-bottom: 0; }
-    .btn-reveal {
-      position: absolute; right: 16px; top: 50%;
-      transform: translateY(-50%);
-      background: none; border: none;
-      color: rgba(255,255,255,.4); cursor: pointer;
-    }
-
-    #btn-login {
-      display: block; width: 100%; margin-top: 24px;
-      background: var(--gold); color: #5a4400; border: none;
-      padding: 18px;
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 1.25rem; font-weight: 900;
-      letter-spacing: .08em; text-transform: uppercase;
-      border-radius: 10px; cursor: pointer;
-      min-height: 56px;
-      transition: transform .15s, box-shadow .15s;
-      box-shadow: 0 4px 16px rgba(255,186,0,.25);
-    }
-    #btn-login:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,186,0,.4); }
-    #btn-login:active { transform: translateY(0) scale(0.98); }
-
-    /* ── DASHBOARD ── */
-    #dashboard {
-      display: none;
-      width: 100%;
-      position: relative;
-      z-index: 1;
-    }
-
-    .site-header { 
-      width: 100%;
-      position: sticky; 
-      top: 0; 
-      z-index: 50;
-      box-shadow: 0 2px 20px rgba(0,0,0,0.4);
-      background: var(--navy);
-    }
-    
-    .btn-logout {
-      background: rgba(214,13,13,.12);
-      color: #ff6b6b;
-      border: 1px solid rgba(214,13,13,.35);
-      padding: 10px 18px;
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: .9rem;
-      font-weight: 900;
-      letter-spacing: .1em;
-      text-transform: uppercase;
-      border-radius: 10px;
-      cursor: pointer;
-      transition: background .15s, transform .1s;
-      white-space: nowrap;
-    }
-    .btn-logout:hover { background: var(--red); color: #fff; transform: translateY(-1px); }
-
-    .content-wrapper {
-  padding-bottom: 90px !important;
-      max-width: 860px;
-      margin: 0 auto;
-      padding: 30px 16px 60px;
-      width: 100%;
-    }
-
-    /* Partido Cards */
-    .partido-card {
-      background: linear-gradient(160deg, rgba(255,255,255,0.07) 0%, rgba(0,0,0,0.2) 100%);
-      border: 1px solid rgba(255,186,0,0.15);
-      border-left: 4px solid rgba(255,186,0,0.4);
-      border-radius: 16px;
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      padding: 20px;
-      margin-bottom: 20px;
-      box-shadow: 0 8px 32px rgba(0,0,0,0.25);
-      transition: transform 0.2s ease, box-shadow 0.2s ease;
-    }
-    .partido-card:hover { 
-      transform: translateY(-2px);
-      box-shadow: 0 12px 40px rgba(0,0,0,0.35);
-    }
-
-    .partido-header {
-      display: flex; justify-content: space-between; align-items: center;
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 0.95rem; font-weight: 800;
-      text-transform: uppercase; letter-spacing: .08em; color: rgba(255,255,255,0.6);
-      border-bottom: 1px solid rgba(255,255,255,0.08);
-      padding-bottom: 12px; margin-bottom: 16px;
-    }
-    .partido-header strong {
-      font-size: 0.85rem;
-      padding: 3px 10px;
-      border-radius: 999px;
-      background: rgba(255,186,0,0.15);
-      border: 1px solid rgba(255,186,0,0.3);
-      color: var(--gold);
-    }
-    
-    .equipo-row {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-bottom: 12px;
-      background: rgba(0,0,0,0.25);
-      padding: 14px 16px;
-      border-radius: 12px;
-      border: 1px solid rgba(255,255,255,0.06);
-    }
-    .equipo-name {
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 1.6rem; font-weight: 900;
-      text-transform: uppercase; color: #fff;
-      width: 50%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
-      text-shadow: 0 2px 8px rgba(0,0,0,0.4);
-      letter-spacing: .02em;
-    }
-    
-    .score-controls { display: flex; align-items: center; gap: 16px; }
-    .btn-score {
-      width: 64px; height: 64px; font-size: 2rem;
-      border-radius: 14px; border: none; cursor: pointer; color: #fff;
-      font-weight: 900;
-      display: flex; align-items: center; justify-content: center;
-      transition: transform .12s, background .15s;
-      touch-action: manipulation;
-    }
-    .btn-score:active { transform: scale(0.88); }
-    .btn-score.minus { background: rgba(255,255,255,0.1); border: 1px solid rgba(255,255,255,0.18); }
-    .btn-score.minus:hover { background: rgba(255,255,255,0.2); }
-    .btn-score.plus { background: linear-gradient(to bottom, #ffc933, #ffba00); color: #3d2e00; box-shadow: 0 4px 16px rgba(255,186,0,.35); }
-    .btn-score.plus:hover { background: linear-gradient(to bottom, #ffd54f, #ffc933); }
-    
-    .score-display {
-      font-family: 'Bebas Neue', sans-serif;
-      font-size: 4.5rem; color: #fff;
-      width: 80px; text-align: center; line-height: 1;
-      text-shadow: 0 4px 16px rgba(0,0,0,0.5);
-      background: rgba(0,26,77,0.6);
-      border-radius: 12px;
-      padding: 8px 0;
-      border: 2px solid rgba(255,186,0,0.25);
-    }
-
-    .btn-envivo {
-      background: rgba(255,255,255,0.06); color: #fff; width: 100%; padding: 16px;
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 1.15rem; font-weight: 900;
-      letter-spacing: .08em; text-transform: uppercase;
-      border: 1px solid rgba(255,255,255,0.18); border-radius: 12px; cursor: pointer;
-      min-height: 56px;
-      transition: transform .15s, background .2s, border-color .2s;
-    }
-    .btn-envivo:hover { border-color: #fff; background: rgba(255,255,255,0.12); }
-    .btn-envivo:active { transform: scale(0.98); }
-    .btn-envivo[disabled] {
-      opacity: 0.5 !important;
-      cursor: not-allowed;
-    }
-    .btn-envivo[style*="f97316"] {
-      background: #f97316 !important;
-      border-color: #ea580c !important;
-      color: #fff !important;
-      opacity: 1 !important;
-      box-shadow: 0 4px 16px rgba(249,115,22,0.3);
-    }
-    
-    .btn-finalizar {
-      background: linear-gradient(to bottom, #ef4444, #d60d0d); color: #fff; width: 100%; padding: 18px;
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 1.3rem; font-weight: 900;
-      letter-spacing: .08em; text-transform: uppercase;
-      border: none; border-radius: 12px; cursor: pointer;
-      margin-top: 16px; transition: transform .15s, box-shadow .15s;
-      min-height: 58px;
-      box-shadow: 0 4px 20px rgba(214,13,13,.3);
-    }
-    .btn-finalizar:hover { transform: translateY(-2px); box-shadow: 0 8px 28px rgba(214,13,13,.45); }
-    .btn-finalizar:active { transform: scale(0.98); }
-
-    /* Toast */
-    #toast {
-      position: fixed; bottom: 32px; left: 50%;
-      transform: translateX(-50%) translateY(80px);
-      background: var(--navy); color: #fff;
-      padding: 14px 28px; border-radius: 999px;
-      font-family: 'Barlow Condensed', sans-serif;
-      font-weight: 700; font-size: 1.1rem;
-      letter-spacing: 0.05em; text-transform: uppercase;
-      box-shadow: 0 8px 32px rgba(0,0,0,.4), 0 0 0 2px rgba(255,255,255,0.1);
-      transition: transform .4s cubic-bezier(0.175, 0.885, 0.32, 1.275), opacity .3s;
-      opacity: 0; z-index: 9999;
-      white-space: nowrap; pointer-events: none;
-    }
-    #toast.show { transform: translateX(-50%) translateY(0); opacity: 1; }
-
-    /* MOBILE RESPONSIVE TWEAKS */
-    @media (max-width: 500px) {
-      .equipo-row { flex-direction: column; gap: 12px; padding: 20px 12px; }
-      .equipo-name { width: 100%; text-align: center; font-size: 1.4rem; }
-      .score-controls { width: 100%; justify-content: center; }
-      .partido-header { flex-direction: column; align-items: flex-start; gap: 6px; }
-      #filters-container > div:last-child { flex-direction: column; gap: 10px !important; }
-      #filters-container select { width: 100%; flex: none; }
-      .btn-score { width: 72px; height: 72px; font-size: 2.2rem; }
-      .score-display { font-size: 4rem; width: 76px; }
-      .btn-envivo, .btn-finalizar { font-size: 1.2rem; min-height: 62px; }
-      .content-wrapper {
-  padding-bottom: 90px !important; padding: 16px 12px 80px; }
-      .partido-card { padding: 16px 14px; }
-      .view-toolbar { flex-direction: column; align-items: stretch; }
-      #btn-toggle-view { width: 100%; justify-content: center; }
-    }
-
-    .mobile-filter {
-      flex: 1 1 auto; min-width: 130px;
-      padding: 14px 20px; border-radius: 999px;
-      background: rgba(0,0,0,0.5); border: 1px solid rgba(255,255,255,0.15);
-      color: #fff; font-family: 'Barlow Condensed', sans-serif; font-size: 1.1rem; font-weight: 700;
-      text-align: center; text-align-last: center; appearance: none;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
-      outline: none; cursor: pointer;
-    }
-    .mobile-filter:hover { background: rgba(0,0,0,0.7); }
-    .mobile-filter.filter-gold {
-      background: var(--gold); border-color: var(--gold); color: var(--navy);
-      font-weight: 900;
-    }
-    .mobile-filter.filter-gold:hover { background: var(--gold-dark); }
-    
-    .btn-toggle-reclamo:hover { background: rgba(220,38,38,0.2) !important; }
-
-    .input-icon-wrap { position: relative; margin-bottom: 16px; }
-    .input-icon-wrap #email-input,
-    .input-icon-wrap #pass-input {
-      margin-bottom: 0;
-      padding-left: 48px;
-    }
-    .input-icon {
-      position: absolute;
-      left: 16px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: rgba(255,255,255,0.4);
-      pointer-events: none;
-      z-index: 1;
-    }
-
-    .view-toolbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 24px;
-      gap: 12px;
-      flex-wrap: wrap;
-    }
-
-    .filters-label {
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 0.85rem;
-      font-weight: 800;
-      text-transform: uppercase;
-      letter-spacing: .1em;
-      color: rgba(255,255,255,0.5);
-      margin-bottom: 8px;
-      width: 100%;
-      text-align: center;
-    }
-
-    #resumen-container {
-      width: 100%;
-      overflow-x: auto;
-      background: linear-gradient(160deg, rgba(255,255,255,0.05), rgba(0,0,0,0.3));
-      border-radius: 16px;
-      padding: 4px;
-      margin-bottom: 24px;
-      border: 1px solid rgba(255,186,0,0.15);
-      box-shadow: 0 8px 32px rgba(0,0,0,0.2);
-    }
-
-    
-    /* ── MODERN DOCK ESTADO NAV ── */
-    .modern-dock {
-      position: fixed;
-      bottom: 24px;
-      left: 50%;
-      transform: translateX(-50%);
-      background: rgba(0, 15, 40, 0.75);
-      backdrop-filter: blur(20px);
-      -webkit-backdrop-filter: blur(20px);
-      z-index: 1000;
-      padding: 6px;
-      border-radius: 999px;
-      box-shadow: 0 20px 40px rgba(0,0,0,0.6), inset 0 1px 0 rgba(255,255,255,0.15);
-      border: 1px solid rgba(255,255,255,0.08);
-      width: max-content;
-      max-width: 95%;
-    }
-
-    .estado-pills {
-      display: flex;
-      gap: 4px;
-      overflow-x: auto;
-      scrollbar-width: none;
-      -ms-overflow-style: none;
-    }
-    
-    .estado-pill {
-      border: none;
-      background: transparent;
-      padding: 12px 18px;
-      border-radius: 999px;
-      color: rgba(255,255,255,0.5);
-      font-family: 'Barlow Condensed', sans-serif;
-      font-size: 1rem;
-      font-weight: 800;
-      letter-spacing: .08em;
-      text-transform: uppercase;
-      cursor: pointer;
-      white-space: nowrap;
-      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
-    
-    .estado-pill:hover {
-      color: #fff;
-      background: rgba(255,255,255,0.05);
-    }
-    
-    .estado-pill.active {
-      background: #fff;
-      color: #001a4d;
-      box-shadow: 0 4px 12px rgba(255,255,255,0.25);
-      transform: scale(1.05);
-    }
-    
-    .estado-pill.active[data-estado="EN_VIVO"] { 
-      background: #16a34a; 
-      color: #fff; 
-      box-shadow: 0 4px 15px rgba(22,163,74,0.4); 
-    }
-    
-    .estado-pill.active[data-estado="PROGRAMADO"] { 
-      background: #f59e0b; 
-      color: #fff; 
-      box-shadow: 0 4px 15px rgba(245,158,11,0.4); 
-    }
-    
-    .estado-pill.active[data-estado="FINALIZADOS"] { 
-      background: #3b82f6; 
-      color: #fff; 
-      box-shadow: 0 4px 15px rgba(59,130,246,0.4); 
-    }
-
-    /* Ocultar el pill CSS viejo si queda algo */
-
-  
-    @media (max-width: 480px) {
-      .modern-dock {
-        width: 92%;
-        padding: 4px;
-        bottom: 16px;
-      }
-      .estado-pill {
-        padding: 10px 10px;
-        font-size: 0.85rem;
-        letter-spacing: 0.04em;
-        gap: 4px;
-        flex: 1; /* Esto hace que se dividan el espacio en partes iguales */
-        justify-content: center; /* Centra el texto */
-      }
-      .estado-pills {
-        gap: 2px;
-        width: 100%; /* Toma todo el ancho del dock */
-      }
-    }
-
-
-    .mesa-penalties { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; margin:16px 0; padding:16px; border:1px solid #ffba0066; border-radius:12px; min-width:0; }
-    .mesa-penalties legend { color:var(--gold); font-weight:800; padding:0 8px; }
-    .mesa-penalties p,.mesa-penalties button { grid-column:1/-1; }
-    .mesa-penalties p { color:#cbd5e1; font-size:.9rem; margin:0; }
-    .mesa-penalties label { min-width:0; color:#fff; overflow-wrap:anywhere; }
-    .mesa-penalties input { display:block; width:100%; padding:12px; border-radius:8px; margin-top:8px; min-width:0; color:#001a4d; background:#fff; }
-    .mesa-penalties :disabled { opacity:.5; cursor:not-allowed; }
-    .mesa-official-note { color:#cbd5e1; text-align:center; font-size:.9rem; }
-    .mesa-penalty-summary { display:block; font-family:'Barlow',sans-serif; font-size:.85rem; }
-    #mesa-status:not([hidden]) { padding:16px; background:#ffba001a; border:1px solid #ffba0066; border-radius:12px; color:#ffdc80; overflow-wrap:anywhere; }
-    #toast { white-space:normal; max-width:calc(100vw - 24px); width:max-content; text-align:center; }
-</style>
+  <link rel="stylesheet" href="../assets/css/staff.css?v=1">
 </head>
 <body>
 
-  <!-- ═══════════ LOGIN ═══════════ -->
-  <div id="login-view">
-    <img src="../assets/img/logo.png" alt="Copa Cajamarca" class="login-logo"
-         onerror="this.style.display='none';document.getElementById('logo-fb-mesa').style.display='flex';">
-    <div class="logo-fallback" id="logo-fb-mesa" style="display:none;">CC</div>
-
-    <div class="role-badge">
-      <span class="pulse-dot"></span>
-      Mesa de Control
-    </div>
-
-    <h1 class="login-title">Copa<br><span>Cajamarca</span></h1>
-    <p class="login-sub">Staff Oficial ·</p>
-
-    <form id="form-login" action="#" onsubmit="event.preventDefault();">
-      <div class="input-icon-wrap">
-        <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,12 2,6"/></svg>
-        <input type="email" id="email-input" name="email" placeholder="Correo de Mesa" autocomplete="username">
-      </div>
-
-      <div class="field-wrap input-icon-wrap">
-        <svg class="input-icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2" ry="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-        <input type="password" id="pass-input" name="password" placeholder="Contraseña" autocomplete="current-password">
-        <button type="button" class="btn-reveal" onclick="const p=document.getElementById('pass-input');p.type=p.type==='password'?'text':'password';">
-          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>
-        </button>
-      </div>
-
-      <button type="submit" id="btn-login">Ingresar al Sistema</button>
-      <p style="margin-top:16px; font-family:'Barlow Condensed',sans-serif; font-size:.8rem; color:rgba(255,255,255,.35); text-transform:uppercase; letter-spacing:.08em;">Usa tus credenciales de Copa Cajamarca</p>
-    </form>
+  <div id="login-view" class="login-page">
+    <main class="login-card">
+      <img src="../assets/img/logo.png" alt="Copa Cajamarca" width="84" height="84">
+      <h1>Mesa de Control</h1>
+      <p>Ingresa con tu cuenta de Mesa.</p>
+      <form id="form-login" action="#" onsubmit="event.preventDefault();">
+        <label for="email-input">Correo
+          <input class="field" type="email" id="email-input" name="email" autocomplete="username" inputmode="email" autocapitalize="none" required>
+        </label>
+        <div>
+          <label for="pass-input">Contraseña</label>
+          <span class="field-wrap" style="margin-top:6px">
+            <input class="field" type="password" id="pass-input" name="password" autocomplete="current-password" required>
+            <button type="button" class="btn-reveal" aria-label="Mostrar u ocultar contraseña" onclick="const p=document.getElementById('pass-input');p.type=p.type==='password'?'text':'password';"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></button>
+          </span>
+        </div>
+        <button type="submit" id="btn-login" class="btn btn-main">Ingresar</button>
+      </form>
+    </main>
   </div>
 
-  <!-- ═══════════ DASHBOARD ═══════════ -->
-  <div id="dashboard">
+  <div id="dashboard" style="display:none">
     <header class="site-header">
-      <div class="header-inner" style="max-width:860px; margin:0 auto; display:flex; align-items:center; gap:14px; padding:12px 16px;">
-        <a href="/"><img src="../assets/img/logo.png" alt="Copa Cajamarca" style="width:48px;height:48px;border-radius:50%;background:#fff;object-fit:cover;box-shadow:0 0 0 2px rgba(255,186,0,.5),0 3px 10px rgba(0,0,0,.35);" onerror="this.style.display='none'"></a>
-        <div>
-          <div style="font-family:'Barlow Condensed',sans-serif;font-size:.7rem;font-weight:700;letter-spacing:.1em;color:rgba(255,255,255,.55);text-transform:uppercase;">Copa Cajamarca</div>
-          <div style="font-family:'Bebas Neue',sans-serif;font-size:1.6rem;color:#fff;letter-spacing:.04em;line-height:1;display:flex;align-items:center;gap:10px;">
-            MESA DE CONTROL
-            <span id="user-email-badge" style="font-family:'Barlow Condensed',sans-serif;font-size:0.9rem;background:rgba(255,255,255,0.1);padding:2px 8px;border-radius:20px;letter-spacing:0.05em;display:none;"></span>
-          </div>
-        </div>
-        <div style="margin-left:auto;">
-           <button id="btn-logout" class="btn-logout">SALIR</button>
-        </div>
-      </div>
-      <!-- Gold bar -->
-      <!-- Gold bar -->
-      <div style="background:#ffba00;border-bottom:3px solid #f1a200;">
+      <div class="header-inner">
+        <a href="/" aria-label="Copa Cajamarca, inicio"><img src="../assets/img/logo.png" alt="" width="40" height="40"></a>
+        <span>Mesa de Control</span>
+        <button type="button" id="btn-logout" class="btn-logout">Salir</button>
       </div>
     </header>
 
-    <div class="content-wrapper">
-      <div id="filters-container" style="display:none; flex-wrap:wrap; margin-bottom:24px; justify-content:center; padding-bottom:20px; border-bottom:1px solid rgba(255,255,255,0.08);">
-        <div class="filters-label">FILTRAR PARTIDOS</div>
-        <div style="display:flex; gap:10px; flex-wrap:wrap; width:100%; justify-content:center;">
-          <select id="filter-dia" class="mobile-filter">
-            <option value="todos">📅 Todos los días</option>
-          </select>
-          <select id="filter-lugar" class="mobile-filter">
-            <option value="todos">📍 Todos los lugares</option>
-          </select>
-          <select id="filter-cat" class="mobile-filter">
-            <option value="todos">🏆 Todas las cat.</option>
-          </select>
-          <select id="filter-estado" class="mobile-filter filter-gold" style="display:none;">
-            <option value="todos">🎯 TODOS LOS ESTADOS</option>
-            <option value="EN_VIVO">🔴 EN VIVO</option>
-            <option value="PROGRAMADO">⏳ PENDIENTES</option>
-            <option value="FINALIZADOS">✔️ FINALIZADOS</option>
-          </select>
-        </div>
-      </div>
-      
-      <div id="estado-nav" style="display:none;" class="modern-dock">
-        <div class="estado-pills">
-          <button class="estado-pill active" data-estado="todos">
-            
-            Todos
-          </button>
-          <button class="estado-pill" data-estado="PROGRAMADO">
-            
-            Pendientes
-          </button>
-          <button class="estado-pill" data-estado="EN_VIVO">
-            
-            En Vivo
-          </button>
-          <button class="estado-pill" data-estado="FINALIZADOS">
-            
-            Finalizados
-          </button>
-        </div>
+    <main class="content-wrapper">
+      <div id="filters-container" class="mesa-filtros" style="display:none">
+        <select id="filter-dia" aria-label="Día"><option value="todos">Todos los días</option></select>
+        <select id="filter-lugar" aria-label="Lugar"><option value="todos">Todos los lugares</option></select>
+        <select id="filter-cat" aria-label="Categoría"><option value="todos">Categorías</option></select>
+        <select id="filter-estado" hidden>
+          <option value="todos">Todos</option>
+          <option value="EN_VIVO">En vivo</option>
+          <option value="PROGRAMADO">Pendientes</option>
+          <option value="FINALIZADOS">Finalizados</option>
+        </select>
       </div>
 
       <div class="view-toolbar">
-        <button type="button" id="btn-refresh-mesa" class="btn-envivo" style="width:auto;">Actualizar partidos</button>
-        <div class="view-toolbar-left">
-          <button id="btn-toggle-view" style="background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); color:#fff; padding:12px 24px; border-radius:30px; font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:1.1rem; cursor:pointer; letter-spacing:0.05em; transition:background 0.2s; display:flex; align-items:center; gap:8px;">
-            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M3 15h18M9 3v18"/></svg>
-            VER RESUMEN (TABLA)
-          </button>
-        </div>
-        
-      </div>
-
-      <div id="resumen-container" style="display:none;">
-        <table style="width:100%; min-width:600px; border-collapse:collapse; color:#fff; font-size:1rem; font-family:'Barlow',sans-serif;">
-          <thead>
-            <tr style="border-bottom:1px solid rgba(255,186,0,0.3); color:var(--gold); font-family:'Barlow Condensed',sans-serif; font-size:1.2rem; text-transform:uppercase; letter-spacing:0.05em;">
-              <th style="padding:12px; text-align:left;">Hora/Lugar</th>
-              <th style="padding:12px; text-align:left;">Cat.</th>
-              <th style="padding:12px; text-align:right; width:30%;">Local</th>
-              <th style="padding:12px; text-align:center;">Score</th>
-              <th style="padding:12px; text-align:left; width:30%;">Visita</th>
-              <th style="padding:12px; text-align:center;">Estado</th>
-            </tr>
-          </thead>
-          <tbody id="resumen-tbody">
-          </tbody>
-        </table>
+        <button type="button" id="btn-refresh-mesa" class="btn btn-line">Actualizar</button>
+        <button type="button" id="btn-toggle-view" class="btn btn-line">Ver tabla</button>
       </div>
 
       <p id="mesa-status" role="status" aria-live="polite" hidden></p>
+      <div id="resumen-container" style="display:none">
+        <table>
+          <thead><tr><th>Hora y cancha</th><th>Categoría</th><th class="r-local">Local</th><th style="text-align:center">Marcador</th><th>Visita</th><th>Estado</th></tr></thead>
+          <tbody id="resumen-tbody"></tbody>
+        </table>
+      </div>
       <div id="partidos-list"></div>
+    </main>
+
+    <div id="estado-nav" class="dock" role="group" aria-label="Estado de los partidos" style="display:none">
+      <button type="button" class="estado-pill active" data-estado="todos">Todos</button>
+      <button type="button" class="estado-pill" data-estado="PROGRAMADO">Pendientes</button>
+      <button type="button" class="estado-pill" data-estado="EN_VIVO">En vivo</button>
+      <button type="button" class="estado-pill" data-estado="FINALIZADOS">En revisión</button>
     </div>
   </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
-  <script type="module" src="mesa.js?v=21"></script>
+  <script type="module" src="mesa.js?v=22"></script>
   
   <script>
     // Estado pills — conecta con el select existente sin tocar mesa.js
@@ -709,7 +120,7 @@
     if (filtersContainer && estadoNav) {
       const observer = new MutationObserver(() => {
         if (filtersContainer.style.display !== 'none' && filtersContainer.style.display !== '') {
-          estadoNav.style.display = 'block';
+          estadoNav.style.display = 'flex';
         }
       });
       observer.observe(filtersContainer, { attributes: true, attributeFilter: ['style'] });

@@ -14,7 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   function showToast(msg, error = false) {
     toast.textContent = msg;
-    toast.style.background = error ? '#ef4444' : '#16a34a';
+    toast.classList.toggle('error', error);
     toast.classList.add('show');
     setTimeout(() => toast.classList.remove('show'), 3000);
   }
@@ -58,7 +58,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (error) {
       showToast('Credenciales incorrectas', true);
-      btnLogin.innerText = "Ingresar al sistema";
+      btnLogin.innerText = "Ingresar";
     } else {
       if (await isMesaUser(data.user)) {
         btnLogin.innerText = '¡Entrando!';
@@ -70,7 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
       } else {
         showToast('Acceso denegado. No eres personal de Mesa.', true);
         await supabase.auth.signOut();
-        btnLogin.innerText = "Ingresar al sistema";
+        btnLogin.innerText = "Ingresar";
       }
     }
   });
@@ -134,7 +134,7 @@ document.addEventListener('DOMContentLoaded', () => {
     const selCat = document.getElementById('filter-cat');
     if(!filterContainer) return;
 
-    filterContainer.style.display = 'flex';
+    filterContainer.style.display = 'grid';
 
     const dias = new Set();
     const lugares = new Set();
@@ -154,9 +154,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const prevLugar = selLugar.value;
     const prevCat = selCat.value;
 
-    selDia.innerHTML = '<option value="todos">📅 Todos los días</option>';
-    selLugar.innerHTML = '<option value="todos">📍 Todos los lugares</option>';
-    selCat.innerHTML = '<option value="todos">🏆 Todas las categorías</option>';
+    selDia.innerHTML = '<option value="todos">Todos los días</option>';
+    selLugar.innerHTML = '<option value="todos">Todos los lugares</option>';
+    selCat.innerHTML = '<option value="todos">Categorías</option>';
 
     [...dias].forEach(d => selDia.insertAdjacentHTML('beforeend', `<option value="${d}">${d.charAt(0).toUpperCase() + d.slice(1)}</option>`));
     [...lugares].forEach(l => selLugar.insertAdjacentHTML('beforeend', `<option value="${safe(l)}">${safe(l)}</option>`));
@@ -207,6 +207,8 @@ document.addEventListener('DOMContentLoaded', () => {
     renderizarPartidos(filtrados);
   }
 
+  const ESTADOS = { PROGRAMADO:['Pendiente',''], EN_VIVO:['En vivo','vivo'], EN_REVISION:['En revisión','revision'], OFICIAL:['Oficial',''] };
+
   function renderizarPartidos(partidos) {
     const currentScrollY = window.scrollY;
     
@@ -223,10 +225,10 @@ document.addEventListener('DOMContentLoaded', () => {
     const resumenFragment = document.createDocumentFragment();
     partidos.forEach(p => {
       // Parse hora
-      let horaTexto = "Sin Hora";
+      let horaTexto = "Sin hora";
       if (p.fecha_hora) {
         const d = new Date(p.fecha_hora);
-        horaTexto = d.toLocaleTimeString([], {hour: '2-digit', minute:'2-digit', timeZone:'America/Lima'});
+        horaTexto = d.toLocaleString('es-PE', { weekday:'short', day:'numeric', month:'short', hour:'numeric', minute:'2-digit', hour12:true, timeZone:'America/Lima' });
       }
 
       const estadoUpper = (p.estado || '').toUpperCase();
@@ -244,128 +246,62 @@ document.addEventListener('DOMContentLoaded', () => {
       card.dataset.id = p.key;
       card.dataset.golesLocal = gl;
       card.dataset.golesVisita = gv;
-      if (isOficial) card.style.opacity = '0.6';
-      if (isFinalizado) card.style.border = '1px solid var(--gold)';
-      if (isLocked) {
-        card.innerHTML = `
-          <div class="partido-header" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:12px; margin-bottom:16px;">
-            <div style="display:flex; flex-wrap:wrap; gap:6px;">
-              <span style="background:rgba(255,255,255,0.12); padding:4px 8px; border-radius:6px; color:#fff; font-weight:800; font-size:0.95rem; display:flex; align-items:center; gap:4px;">🕒 ${safe(horaTexto)}</span>
-              <span style="background:rgba(255,255,255,0.12); padding:4px 8px; border-radius:6px; color:#fff; font-weight:800; font-size:0.95rem; display:flex; align-items:center; gap:4px;">📍 ${safe(p.cancha || 'Cancha')}</span>
-              <span style="background:rgba(255,255,255,0.12); padding:4px 8px; border-radius:6px; color:#fff; font-weight:800; font-size:0.95rem; display:flex; align-items:center; gap:4px;">🏆 ${safe(p.categoria || 'N/A')}${p.fase_label?' · '+safe(p.fase_label):''}</span>
-            </div>
-            ${p.estado !== 'PROGRAMADO' ? `<strong style="font-size:0.85rem; padding:4px 10px; border-radius:999px; background:rgba(255,186,0,0.15); border:1px solid rgba(255,186,0,0.3); color:var(--gold);">[${p.estado}]</strong>` : ''}
+      const local = safe(p.equipo_local?.nombre || 'Local');
+      const visita = safe(p.equipo_visitante?.nombre || 'Visita');
+      const [estadoTexto, estadoClase] = ESTADOS[estadoUpper] || [estadoUpper, ''];
+      const detalle = [p.cancha, p.lugar, p.categoria && `Cat.\u00a0${p.categoria}`, p.fase_label].filter(Boolean).map(safe).join(' · ');
+      const cabecera = `<div class="m-head"><p><b>${safe(horaTexto)}</b>${detalle}</p><span class="m-estado ${estadoClase}">${safe(estadoTexto)}</span></div>`;
+      const fila = (nombre, id, team, goles) => `
+        <div class="equipo-row">
+          <div class="equipo-name">${nombre}</div>
+          <div class="score-controls">
+            <button type="button" class="btn-score minus" data-team="${team}" aria-label="Quitar un gol a ${nombre}">−</button>
+            <div class="score-display" id="${id}-${p.key}">${goles}</div>
+            <button type="button" class="btn-score plus" data-team="${team}" aria-label="Sumar un gol a ${nombre}">+</button>
           </div>
-          
-          <div style="display:flex; justify-content:space-between; align-items:center; padding:15px; background:rgba(0,0,0,0.2); border-radius:12px; border:1px solid rgba(255,255,255,0.05); margin-bottom:10px;">
-            <div style="flex:1; text-align:right; font-family:'Barlow Condensed',sans-serif; font-size:1.3rem; font-weight:800; color:#fff; text-transform:uppercase; padding-right:15px; line-height:1.1;">
-              ${safe(p.equipo_local?.nombre)}
-            </div>
-            
-            <div style="display:flex; align-items:center; justify-content:center; gap:8px; font-family:'Bebas Neue',sans-serif; font-size:2.8rem; color:var(--gold); background:rgba(0,0,0,0.6); padding:5px 15px; border-radius:10px; border:2px solid rgba(255,186,0,0.3); min-width:90px; line-height:1;">
-              <span>${gl}</span>
-              <span style="color:rgba(255,255,255,0.3); font-size:1.5rem; font-family:'Barlow Condensed',sans-serif; position:relative; top:-2px;">-</span>
-              <span>${gv}</span>
-            </div>
-            
-            <div style="flex:1; text-align:left; font-family:'Barlow Condensed',sans-serif; font-size:1.3rem; font-weight:800; color:#fff; text-transform:uppercase; padding-left:15px; line-height:1.1;">
-              ${safe(p.equipo_visitante?.nombre)}
-            </div>
-          </div>
-          ${p.tipo_partido==='ELIMINATORIA'&&p.penales_local!==null?`<p style="text-align:center;color:var(--gold);font-weight:800;margin:-2px 0 14px;">Penales: ${safe(p.penales_local)} - ${safe(p.penales_visitante)}</p>`:''}
-          ${p.reclamo ? `<div style="margin-bottom:15px; width:100%; padding:12px; background:rgba(214,13,13,0.15); border:1px solid rgba(214,13,13,0.3); border-radius:8px; color:#ffba00; font-size:1rem; font-family:'Barlow',sans-serif; line-height:1.4;"><strong>⚠️ RECLAMO:</strong><br>${safe(p.reclamo)}</div>` : ''}
+        </div>`;
 
+      if (isLocked) {
+        card.innerHTML = `${cabecera}
+          <div class="m-marcador"><span>${local}</span><strong>${gl} - ${gv}</strong><span>${visita}</span></div>
+          ${p.tipo_partido==='ELIMINATORIA'&&p.penales_local!=null?`<p class="m-penales">Penales: ${safe(p.penales_local)} - ${safe(p.penales_visitante)}</p>`:''}
+          ${p.reclamo ? `<div class="m-reclamo"><strong>Reclamo:</strong> ${safe(p.reclamo)}</div>` : ''}
           ${isOficial ? '<p class="mesa-official-note">Resultado oficial. Las correcciones se solicitan al administrador.</p>' : ''}
-          ${isFinalizado ? `<button class="btn-envivo" data-action="editar" style="background:var(--navy); border:1px solid var(--gold); color:var(--gold); padding:16px; margin-top:16px; border-radius:10px; width:100%;">✏️ EDITAR RESULTADO / RECLAMO</button>` : ''}
+          ${isFinalizado ? '<button type="button" class="btn btn-line" data-action="editar">Editar resultado o reclamo</button>' : ''}
+        `;
+      } else if (isProgramado) {
+        card.innerHTML = `${cabecera}
+          <div class="m-marcador"><span>${local}</span><strong class="vs">VS</strong><span>${visita}</span></div>
+          <button type="button" class="btn btn-main" data-action="envivo">Iniciar partido</button>
         `;
       } else {
-        const btnEnVivoHTML = `<button class="btn-envivo" data-action="envivo" data-estado="${estadoUpper}">
-            ${estadoUpper === 'EN_VIVO' ? '🔙 VOLVER A PENDIENTE' : '▶️ INICIAR PARTIDO (EN VIVO)'}
-          </button>`;
-
-        const scoreControlsDisabled = isProgramado ? 'disabled' : '';
-
-        card.innerHTML = `
-          <div class="partido-header" style="display:flex; flex-wrap:wrap; gap:10px; align-items:center; justify-content:space-between; border-bottom:1px solid rgba(255,255,255,0.08); padding-bottom:12px; margin-bottom:16px;">
-            <div style="display:flex; flex-wrap:wrap; gap:6px;">
-              <span style="background:rgba(255,255,255,0.12); padding:4px 8px; border-radius:6px; color:#fff; font-weight:800; font-size:0.95rem; display:flex; align-items:center; gap:4px;">🕒 ${safe(horaTexto)}</span>
-              <span style="background:rgba(255,255,255,0.12); padding:4px 8px; border-radius:6px; color:#fff; font-weight:800; font-size:0.95rem; display:flex; align-items:center; gap:4px;">📍 ${safe(p.cancha || 'Cancha')}</span>
-              <span style="background:rgba(255,255,255,0.12); padding:4px 8px; border-radius:6px; color:#fff; font-weight:800; font-size:0.95rem; display:flex; align-items:center; gap:4px;">🏆 ${safe(p.categoria || 'N/A')}${p.fase_label?' · '+safe(p.fase_label):''}</span>
-            </div>
-            ${p.estado !== 'PROGRAMADO' ? `<strong style="font-size:0.85rem; padding:4px 10px; border-radius:999px; background:rgba(255,186,0,0.15); border:1px solid rgba(255,186,0,0.3); color:var(--gold);">[${p.estado}]</strong>` : ''}
-          </div>
-          
-          ${isProgramado ? `
-            <div style="display:flex; justify-content:space-between; align-items:center; padding:15px; background:rgba(0,0,0,0.2); border-radius:12px; border:1px solid rgba(255,255,255,0.05); margin-bottom:14px;">
-              <div style="flex:1; text-align:right; font-family:'Barlow Condensed',sans-serif; font-size:1.3rem; font-weight:800; color:#fff; text-transform:uppercase; padding-right:15px; line-height:1.1;">
-                ${safe(p.equipo_local?.nombre)}
-              </div>
-              
-              <div style="display:flex; align-items:center; justify-content:center; font-family:'Bebas Neue',sans-serif; font-size:2.2rem; color:var(--gold); background:rgba(0,0,0,0.6); padding:5px 15px; border-radius:10px; border:2px solid rgba(255,186,0,0.3); min-width:80px; line-height:1;">
-                VS
-              </div>
-              
-              <div style="flex:1; text-align:left; font-family:'Barlow Condensed',sans-serif; font-size:1.3rem; font-weight:800; color:#fff; text-transform:uppercase; padding-left:15px; line-height:1.1;">
-                ${safe(p.equipo_visitante?.nombre)}
-              </div>
-            </div>
-            <div style="display:none;" id="local-${p.key}">${gl}</div>
-            <div style="display:none;" id="visita-${p.key}">${gv}</div>
-            
-            <div style="margin-bottom: 0px; margin-top: 14px;">
-              ${btnEnVivoHTML}
-            </div>
-          ` : `
-            <div style="margin-bottom: 14px; display:flex; justify-content:flex-end;">
-              ${btnEnVivoHTML}
-            </div>
-            
-            <div style="margin-bottom: 14px;">
-              <button class="btn-toggle-reclamo" data-id="${p.key}" style="display: ${p.reclamo ? 'none' : 'block'}; width:100%; padding:14px; border-radius:10px; border:1px solid rgba(220,38,38,0.5); background:rgba(220,38,38,0.1); color:#fca5a5; font-family:'Barlow Condensed',sans-serif; font-size:1.15rem; font-weight:800; text-transform:uppercase; cursor:pointer; transition:background 0.2s;">⚠️ AÑADIR RECLAMO</button>
-            </div>
-
-            <div id="caja-reclamo-${p.key}" style="display: ${p.reclamo ? 'block' : 'none'}; margin-bottom: 14px; background:rgba(220,38,38,0.15); border:1px solid rgba(220,38,38,0.4); padding:15px; border-radius:10px;">
-              <label style="color:#fca5a5; font-family:'Barlow Condensed',sans-serif; font-weight:800; font-size:1.1rem; text-transform:uppercase; margin-bottom:10px; display:block;">⚠️ Observaciones o Reclamos:</label>
-              <select id="tipo-reclamo-${p.key}" style="width:100%; padding:12px; margin-bottom:10px; background:rgba(0,0,0,0.6); border:1px solid rgba(220,38,38,0.4); color:#fff; border-radius:8px; font-family:'Barlow',sans-serif; font-size:1.05rem;">
-                <option value="">-- Selecciona el Motivo --</option>
-                <option value="DNI Vencido" ${p.reclamo?.includes('DNI Vencido') ? 'selected' : ''}>DNI Vencido</option>
-                <option value="Niño sin DNI jugando" ${p.reclamo?.includes('Niño sin DNI jugando') ? 'selected' : ''}>Niño sin DNI jugando</option>
-                <option value="Niño de otra categoría" ${p.reclamo?.includes('Niño de otra categoría') ? 'selected' : ''}>Niño de otra categoría</option>
-                <option value="Otros" ${p.reclamo?.includes('Otros') ? 'selected' : ''}>Otros (Especificar)</option>
+        const opcion = motivo => `<option value="${motivo}" ${p.reclamo?.includes(motivo) ? 'selected' : ''}>${motivo}</option>`;
+        card.innerHTML = `${cabecera}
+          ${fila(local, 'local', 'local', gl)}
+          ${fila(visita, 'visita', 'visitante', gv)}
+          ${p.tipo_partido==='ELIMINATORIA' ? `
+            <fieldset class="mesa-penalties">
+              <legend>Tanda de penales</legend>
+              <p>Solo si el marcador está empatado. Guarda la tanda antes de salir.</p>
+              <label>${local}<input class="field" id="pen-local-${p.key}" type="number" min="0" max="99" step="1" inputmode="numeric" value="${safe(p.penales_local??'')}" data-penalty-control aria-label="Penales local"></label>
+              <label>${visita}<input class="field" id="pen-visita-${p.key}" type="number" min="0" max="99" step="1" inputmode="numeric" value="${safe(p.penales_visitante??'')}" data-penalty-control aria-label="Penales visitante"></label>
+              <button type="button" class="btn btn-navy" data-action="penales" data-penalty-control>Guardar penales</button>
+            </fieldset>
+          ` : ''}
+          <div id="caja-reclamo-${p.key}" class="caja-reclamo" style="display:${p.reclamo ? 'block' : 'none'}">
+            <label>Motivo del reclamo
+              <select class="field" id="tipo-reclamo-${p.key}">
+                <option value="">Selecciona el motivo</option>
+                ${['DNI Vencido','Niño sin DNI jugando','Niño de otra categoría','Otros'].map(opcion).join('')}
               </select>
-              <input type="text" id="reclamo-${p.key}" placeholder="Explica el reclamo al Admin..." style="width:100%; padding:12px; background:rgba(0,0,0,0.6); border:1px solid rgba(220,38,38,0.4); color:#fff; border-radius:8px; font-family:'Barlow',sans-serif;" maxlength="1000" value="${safe(p.reclamo ? p.reclamo.replace(/\[.*?\]\s*/, '') : '')}">
-            </div>
-
-            <div class="equipo-row">
-              <div class="equipo-name">${safe(p.equipo_local?.nombre || 'Local')}</div>
-              <div class="score-controls">
-                <button class="btn-score minus" data-team="local" data-delta="-1">-</button>
-                <div class="score-display" id="local-${p.key}">${gl}</div>
-                <button class="btn-score plus" data-team="local" data-delta="1">+</button>
-              </div>
-            </div>
-
-            <div class="equipo-row">
-              <div class="equipo-name">${safe(p.equipo_visitante?.nombre || 'Visita')}</div>
-              <div class="score-controls">
-                <button class="btn-score minus" data-team="visitante" data-delta="-1">-</button>
-                <div class="score-display" id="visita-${p.key}">${gv}</div>
-                <button class="btn-score plus" data-team="visitante" data-delta="1">+</button>
-              </div>
-            </div>
-
-              ${p.tipo_partido==='ELIMINATORIA' ? `
-                <fieldset class="mesa-penalties">
-                  <legend>Tanda de penales</legend>
-                  <p>Solo si el marcador está empatado. Guarda la tanda antes de salir.</p>
-                  <label>${safe(p.equipo_local?.nombre)}<input id="pen-local-${p.key}" type="number" min="0" max="99" step="1" inputmode="numeric" value="${safe(p.penales_local??'')}" data-penalty-control aria-label="Penales local"></label>
-                  <label>${safe(p.equipo_visitante?.nombre)}<input id="pen-visita-${p.key}" type="number" min="0" max="99" step="1" inputmode="numeric" value="${safe(p.penales_visitante??'')}" data-penalty-control aria-label="Penales visitante"></label>
-                  <button type="button" class="btn-envivo" data-action="penales" data-penalty-control>Guardar penales</button>
-                </fieldset>
-              ` : ''}
-          `}
-
-          ${!isProgramado ? `<button class="btn-finalizar" data-action="finalizar">Finalizar Partido</button>` : ''}
+            </label>
+            <label>Detalle
+              <input class="field" type="text" id="reclamo-${p.key}" placeholder="Explica el reclamo" maxlength="1000" value="${safe(p.reclamo ? p.reclamo.replace(/\[.*?\]\s*/, '') : '')}">
+            </label>
+          </div>
+          <button type="button" class="btn btn-line btn-toggle-reclamo" style="display:${p.reclamo ? 'none' : 'block'}">Añadir reclamo</button>
+          <button type="button" class="btn btn-main" data-action="finalizar">Finalizar partido</button>
+          <button type="button" class="btn btn-quiet" data-action="envivo">Volver a pendiente</button>
         `;
       }
       syncPenaltyControls(card, p);
@@ -376,7 +312,6 @@ document.addEventListener('DOMContentLoaded', () => {
       // Delegación de eventos — sin window.*
       const btnEnVivo = card.querySelector('[data-action="envivo"]');
       if (btnEnVivo) {
-        if (estadoUpper === 'EN_VIVO') btnEnVivo.style.background = '#f97316';
         btnEnVivo.addEventListener('click', () => marcarEnVivo(p.key, btnEnVivo, p.goles_local, p.goles_visitante));
       }
       
@@ -406,19 +341,13 @@ document.addEventListener('DOMContentLoaded', () => {
       
       if (resumenTbody) {
         const tr = document.createElement('tr');
-        tr.style.borderBottom = '1px solid rgba(255,255,255,0.05)';
-        
-        let colorEstado = '#fff';
-        if (estadoUpper === 'EN_VIVO') colorEstado = '#16a34a';
-        if (isLocked) colorEstado = 'var(--gold)';
-        
         tr.innerHTML = `
-          <td style="padding:12px; font-weight:600;">${safe(horaTexto)}<br><span style="font-size:0.85rem; color:rgba(255,255,255,0.5);">${safe(p.cancha || 'Cancha')}</span></td>
-          <td style="padding:12px;">${safe(p.categoria || 'N/A')}${p.fase_label?'<br><small>'+safe(p.fase_label)+'</small>':''}</td>
-          <td style="padding:12px; text-align:right; font-family:'Barlow Condensed',sans-serif; font-weight:700;">${safe(p.equipo_local?.nombre)}</td>
-          <td style="padding:12px; text-align:center; font-family:'Bebas Neue',sans-serif; font-size:1.5rem; color:var(--gold);">${gl} - ${gv}${p.tipo_partido==='ELIMINATORIA' && p.penales_local!=null ? `<small class="mesa-penalty-summary">Penales ${safe(p.penales_local)} - ${safe(p.penales_visitante)}</small>` : ''}</td>
-          <td style="padding:12px; text-align:left; font-family:'Barlow Condensed',sans-serif; font-weight:700;">${safe(p.equipo_visitante?.nombre)}</td>
-          <td style="padding:12px; text-align:center; font-family:'Barlow Condensed',sans-serif; font-weight:800; color:${colorEstado};">[${p.estado}]</td>
+          <td class="r-hora">${safe(horaTexto)}<small>${safe(p.cancha || '')}</small></td>
+          <td class="r-cat">${safe(p.categoria || '')}${p.fase_label?'<small>'+safe(p.fase_label)+'</small>':''}</td>
+          <td class="r-local">${local}</td>
+          <td class="r-score">${isProgramado ? 'VS' : `${gl} - ${gv}`}${p.tipo_partido==='ELIMINATORIA' && p.penales_local!=null ? `<small>Penales ${safe(p.penales_local)} - ${safe(p.penales_visitante)}</small>` : ''}</td>
+          <td>${visita}</td>
+          <td class="r-estado"><span class="m-estado ${estadoClase}">${safe(estadoTexto)}</span></td>
         `;
         resumenFragment.appendChild(tr);
       }
@@ -451,18 +380,9 @@ document.addEventListener('DOMContentLoaded', () => {
     const resumenContainer = document.getElementById('resumen-container');
     btnToggleView.addEventListener('click', () => {
       const isResumenVisible = resumenContainer.style.display === 'block';
-      if (isResumenVisible) {
-        resumenContainer.style.display = 'none';
-        partidosList.style.display = 'block';
-        btnToggleView.innerHTML = '👁️ VER RESUMEN (TABLA)';
-        btnToggleView.style.background = 'rgba(255,255,255,0.1)';
-      } else {
-        resumenContainer.style.display = 'block';
-        partidosList.style.display = 'none';
-        btnToggleView.innerHTML = '🎯 VER TARJETAS DE MESA';
-        btnToggleView.style.background = 'var(--navy)';
-        btnToggleView.style.borderColor = 'var(--gold)';
-      }
+      resumenContainer.style.display = isResumenVisible ? 'none' : 'block';
+      partidosList.style.display = isResumenVisible ? 'block' : 'none';
+      btnToggleView.textContent = isResumenVisible ? 'Ver tabla' : 'Ver tarjetas';
     });
   }
 

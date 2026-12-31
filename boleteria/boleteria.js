@@ -60,7 +60,7 @@ const safe = s => String(s ?? '').replace(/[<>"'&]/g, c =>
 // ── TOAST ─────────────────────────────────────────
 function showToast(msg, ok = true) {
   toast.textContent = msg;
-  toast.style.background = ok ? '#16a34a' : '#d60d0d';
+  toast.classList.toggle('error', !ok);
   toast.classList.add('show');
   setTimeout(() => toast.classList.remove('show'), 3000);
 }
@@ -93,16 +93,6 @@ if (singlePin) {
 setTimeout(() => singlePin?.focus(), 300);
 
 // Verificar PIN contra Supabase
-const btnSubmit = document.getElementById('btn-pin-enter');
-btnSubmit.addEventListener('click', (e) => {
-  // Disparar submit manualmente si no se ha disparado
-  if(typeof formPin.requestSubmit === 'function') {
-    formPin.requestSubmit();
-  } else {
-    formPin.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
-  }
-});
-
 formPin.addEventListener('submit', async (e) => {
   e.preventDefault();
   const pinIngresado = singlePin ? singlePin.value : '';
@@ -145,8 +135,8 @@ function limpiarPin() {
 
 function entrarApp() {
   pinView.style.display = 'none';
-  appHeader.style.display = 'flex';
-  appMain.style.display = 'flex';
+  appHeader.style.display = 'block';
+  appMain.style.display = 'block';
   document.getElementById('bottom-nav').style.display = 'flex';
   renderHistorial(); // Renderizar historial guardado
   showToast('Acceso autorizado — Bienvenido');
@@ -161,7 +151,7 @@ function entrarApp() {
   const dniParam = params.get('dni') || params.get('scan');
   if (dniParam) {
     isProcessingScan = true;
-    setStatus(`📡 Procesando DNI: ${dniParam}…`, true);
+    setStatus(`Procesando DNI: ${dniParam}…`, true);
     validarPersona(dniParam);
     // Limpiar la URL para evitar re-escaneo al refrescar
     window.history.replaceState({}, document.title, window.location.pathname);
@@ -233,8 +223,8 @@ async function iniciarScanner() {
     )?.deviceId || videoInputDevices[videoInputDevices.length - 1]?.deviceId;
 
     isScanning = true;
-    btnScanner.textContent = 'Detener Cámara';
-    btnScanner.classList.add('activo');
+    btnScanner.textContent = 'Detener cámara';
+    btnScanner.classList.add('btn-stop');
     setStatus('Apunta el QR del carnet al recuadro', true);
 
     // Estrategia de Aprovechamiento (Rendimiento):
@@ -292,8 +282,8 @@ async function iniciarScanner() {
     setStatus('Error al acceder a la cámara', false, true);
     showToast('No se pudo acceder a la cámara', false);
     isScanning = false;
-    btnScanner.textContent = 'Iniciar Escáner';
-    btnScanner.classList.remove('activo');
+    btnScanner.textContent = 'Iniciar cámara';
+    btnScanner.classList.remove('btn-stop');
   }
 }
 
@@ -305,8 +295,8 @@ function detenerScanner() {
   }
   if (codeReader) { codeReader.reset(); codeReader = null; }
   isScanning = false;
-  btnScanner.textContent = 'Iniciar Escáner';
-  btnScanner.classList.remove('activo');
+  btnScanner.textContent = 'Iniciar cámara';
+  btnScanner.classList.remove('btn-stop');
   setStatus('Cámara detenida.');
 }
 
@@ -324,8 +314,8 @@ async function iniciarNFC() {
     await nfcReader.scan();
     isNfcScanning = true;
     const btnNfc = document.getElementById('btn-nfc');
-    if (btnNfc) { btnNfc.textContent = '⏹ DETENER NFC'; btnNfc.classList.add('activo'); }
-    setStatus('📡 NFC activo — Acerca el carnet', true);
+    if (btnNfc) { btnNfc.textContent = 'Detener NFC'; btnNfc.classList.add('btn-stop'); }
+    setStatus('NFC activo — Acerca el carnet', true);
     showToast('NFC activo — Acerca el carnet al teléfono');
     nfcReader.addEventListener('reading', ({ message, serialNumber }) => {
       if (isProcessingScan) return;
@@ -358,7 +348,7 @@ async function iniciarNFC() {
       lastScanned = dni;
       setTimeout(() => { lastScanned = null; }, 3000);
       isProcessingScan = true;
-      setStatus(`📡 NFC: DNI ${dni} — Consultando…`, true);
+      setStatus(`NFC: DNI ${dni} — Consultando…`, true);
       validarPersona(dni);
     });
     nfcReader.addEventListener('readingerror', () => {
@@ -380,7 +370,7 @@ function detenerNFC() {
   nfcReader = null;
   isNfcScanning = false;
   const btnNfc = document.getElementById('btn-nfc');
-  if (btnNfc) { btnNfc.textContent = '📡 ACTIVAR LECTURA NFC'; btnNfc.classList.remove('activo'); }
+  if (btnNfc) { btnNfc.textContent = 'Activar lectura NFC'; btnNfc.classList.remove('btn-stop'); }
   setStatus('NFC detenido.');
 }
 
@@ -439,9 +429,9 @@ async function validarPersona(dni) {
     
     if (diffMin < 60) {
       isAlert = true;
-      warningInfo = `¡ALERTA! Carnet escaneado hace ${diffMin} min. (Ya ingresó a las: ${listaTiempos})`;
+      warningInfo = `Carnet escaneado hace ${diffMin} min. (Ya ingresó a las: ${listaTiempos})`;
     } else {
-      warningInfo = `INFO: Ingresos previos a las: ${listaTiempos}`;
+      warningInfo = `Ingresos previos a las: ${listaTiempos}`;
     }
   }
 
@@ -482,30 +472,28 @@ function mostrarResultado(persona, warningInfo, conteo, isAlert) {
   let warningHtml = '';
   if (warningInfo) {
     warningHtml = `
-      <div style="background:${isAlert ? '#d60d0d' : '#f1a200'}; color:${isAlert ? '#fff' : '#000'}; font-family:'Barlow Condensed', sans-serif; padding:12px; font-size:1rem; font-weight:800; text-align:center; animation: shake 0.5s;">
-        ${warningInfo}
-      </div>
+      <div class="result-aviso ${isAlert ? 'alerta' : ''}">${safe(warningInfo)}</div>
     `;
   }
 
   resultado.innerHTML = `
-    <div class="result-header ok">✓ ACCESO AUTORIZADO</div>
+    <div class="result-header ${isAlert ? 'err' : 'ok'}">${isAlert ? 'Carnet ya usado' : 'Acceso autorizado'}</div>
     ${warningHtml}
     <div class="result-body">
       <div class="result-persona">
         <img src="${safe(fotoUrl)}" class="result-foto" alt="Foto"
-             onerror="this.onerror=null; this.src='${safe(persona.equipos?.logo_url)}'; this.style.objectFit='contain'; this.style.opacity='0.15'; this.style.transform='scale(1.5)';">
+             onerror="this.onerror=null; this.src='${safe(persona.equipos?.logo_url)}'; this.style.objectFit='contain'; this.style.opacity='.35';">
         <div>
           <div class="result-info-name">${safe((persona.apellidos ? persona.apellidos + ', ' : '') + (persona.nombres || ''))}</div>
-          <div class="result-info-detail">DNI: ${safe(persona.dni)} • Total Ingresos: ${conteo}</div>
+          <div class="result-info-detail">DNI: ${safe(persona.dni)} <br>Ingresos: ${conteo}</div>
         </div>
       </div>
       <div class="result-badges">
-        <span class="badge badge-ok">${safe(rolLabel)}</span>
-        <span class="badge badge-gold">${safe(persona.equipos?.nombre || 'Sin equipo')}</span>
-        ${persona.categorias ? `<span class="badge badge-navy">Cat. ${safe(persona.categorias)}</span>` : ''}
+        <span class="badge">${safe(rolLabel)}</span>
+        <span class="badge">${safe(persona.equipos?.nombre || 'Sin equipo')}</span>
+        ${persona.categorias ? `<span class="badge">Cat. ${safe(persona.categorias)}</span>` : ''}
       </div>
-      <button class="btn-nuevo-scan" id="btn-nuevo" style="background:#eab308; color:#000; font-weight:900;">✓ ESCANEAR SIGUIENTE</button>
+      <button type="button" class="btn btn-main" id="btn-nuevo">Escanear siguiente</button>
     </div>
   `;
   document.getElementById('btn-nuevo').addEventListener('click', () => {
@@ -514,26 +502,26 @@ function mostrarResultado(persona, warningInfo, conteo, isAlert) {
     isProcessingScan = false; // Desbloquear motor para escanear de nuevo
   });
 
-  setStatus(`✓ ${(persona.nombres || '').split(' ')[0]} — Autorizado`, true);
-  showToast(`${(persona.nombres || '').split(' ')[0]} — Acceso autorizado`);
+  const nombre = (persona.nombres || '').split(' ')[0];
+  setStatus(isAlert ? `${nombre}: carnet ya usado` : `${nombre}: autorizado`, !isAlert, isAlert);
+  showToast(isAlert ? `${nombre}: carnet ya usado` : `${nombre}: acceso autorizado`, !isAlert);
 
   // Auto-dismiss después de 5s si no hay alerta
   if (!isAlert) {
-    setTimeout(() => {
-      const btnNuevo = document.getElementById('btn-nuevo');
-      if (btnNuevo) btnNuevo.click();
-    }, 5000);
+    // Solo cierra este resultado: nunca el del siguiente carnet, que podría ser una alerta.
+    const btnNuevo = document.getElementById('btn-nuevo');
+    setTimeout(() => { if (btnNuevo.isConnected) btnNuevo.click(); }, 5000);
   }
 }
 
 function mostrarError(dni, mensaje) {
   resultado.style.display = 'block';
   resultado.innerHTML = `
-    <div class="result-header err">✗ ACCESO DENEGADO</div>
+    <div class="result-header err">Acceso denegado</div>
     <div class="result-body">
       <p class="result-error-msg">${safe(mensaje)}</p>
-      <p style="font-family:'Barlow Condensed',sans-serif;font-size:.8rem;color:rgba(255,255,255,.35);margin-top:8px;">DNI escaneado: ${safe(dni)}</p>
-      <button class="btn-nuevo-scan" id="btn-nuevo" style="margin-top:16px;">Escanear siguiente</button>
+      <p class="result-info-detail" style="margin-bottom:18px">DNI escaneado: ${safe(dni)}</p>
+      <button type="button" class="btn btn-main" id="btn-nuevo">Escanear siguiente</button>
     </div>
   `;
   document.getElementById('btn-nuevo').addEventListener('click', () => {
@@ -542,8 +530,8 @@ function mostrarError(dni, mensaje) {
     isProcessingScan = false; // Desbloquear motor
   });
 
-  setStatus(`✗ DNI ${dni} — No autorizado`, false, true);
-  showToast(`DNI ${dni} — No en el sistema`, false);
+  setStatus(`DNI ${dni}: no autorizado`, false, true);
+  showToast(`DNI ${dni}: no está registrado`, false);
 }
 
 // ── HISTORIAL ─────────────────────────────────────
@@ -559,7 +547,7 @@ function renderHistorial() {
   histCount.textContent = historial.length;
   historialList.innerHTML = '';
   if (historial.length === 0) {
-    historialList.innerHTML = '<div style="padding:20px;text-align:center;color:rgba(255,255,255,.3);">Ningún escaneo aún</div>';
+    historialList.innerHTML = '<p class="vacio">Ningún escaneo aún</p>';
     return;
   }
 
@@ -569,7 +557,7 @@ function renderHistorial() {
     item.innerHTML = `
       <span class="hist-name">${safe(h.persona ? ((h.persona.apellidos ? h.persona.apellidos + ', ' : '') + (h.persona.nombres || '')) : 'Desconocido')}</span>
       <span class="hist-rol">${safe(h.persona?.rol || 'N/A')} · ${safe(h.hora)}</span>
-      <span class="${h.ok ? 'hist-ok' : 'hist-err'}">${h.ok ? '✓' : '✗'}</span>
+      <span class="${h.ok ? 'hist-ok' : 'hist-err'}">${h.ok ? 'Pasó' : 'No pasó'}</span>
     `;
     historialList.appendChild(item);
   });
@@ -630,18 +618,16 @@ async function loadStaff() {
 function renderStaff(list) {
   staffGrid.innerHTML = '';
   list.forEach(p => {
-    const isRed = p.rol === 'ENTRENADOR';
     const fotoUrl = `${BUCKET_URL}/${p.dni}.jpg`;
     const card = document.createElement('div');
     card.className = 'dir-card';
-    card.style.borderTop = `3px solid ${isRed ? '#d60d0d' : '#3b82f6'}`;
-    
     card.innerHTML = `
-      <img class="dir-foto" src="${safe(fotoUrl)}" onerror="this.src='../assets/img/logo.png'">
-      <div class="dir-name">${safe((p.apellidos ? p.apellidos + ', ' : '') + (p.nombres || ''))}</div>
-      <div class="dir-rol" style="color:${isRed ? '#d60d0d' : '#3b82f6'};">${safe(p.rol)}</div>
-      <div class="dir-team">${safe(p.equipos?.nombre || 'Independiente')}</div>
-      <div style="font-size:0.7rem; color:rgba(255,255,255,0.4); margin-top:8px;">DNI: ${safe(p.dni)}</div>
+      <img class="dir-foto" src="${safe(fotoUrl)}" alt="" loading="lazy" onerror="this.onerror=null;this.src='../assets/img/logo.png'">
+      <div>
+        <div class="dir-name">${safe((p.apellidos ? p.apellidos + ', ' : '') + (p.nombres || ''))}</div>
+        <div class="dir-rol">${p.rol === 'ENTRENADOR' ? 'Entrenador' : 'Delegado'} · ${safe(p.equipos?.nombre || 'Sin equipo')}</div>
+        <div class="dir-team">DNI ${safe(p.dni)}</div>
+      </div>
     `;
     staffGrid.appendChild(card);
   });
@@ -682,18 +668,19 @@ let galeriaCurrentTeam = null;
 
 async function loadGaleriaEquipos() {
   if (!fichasViewEquipos) return;
-  fichasViewEquipos.innerHTML = '<p style="color:#fff;text-align:center;width:100%;grid-column:1/-1;">Cargando equipos...</p>';
+  fichasViewEquipos.innerHTML = '<p class="vacio">Cargando equipos...</p>';
   const { data } = await supabase.from('equipos').select('id, nombre, logo_url').order('nombre');
   if (!data) return;
   
   fichasViewEquipos.innerHTML = '';
   data.forEach(eq => {
-    const card = document.createElement('div');
+    const card = document.createElement('button');
+    card.type = 'button';
     card.className = 'grid-card';
     const logo = eq.logo_url || '../assets/img/logo.png';
     card.innerHTML = `
       <img src="${safe(logo)}" alt="Logo" onerror="this.src='../assets/img/logo.png'">
-      <h4>${safe(eq.nombre)}</h4>
+      ${safe(eq.nombre)}
     `;
     card.addEventListener('click', () => selectGaleriaEquipo(eq));
     fichasViewEquipos.appendChild(card);
@@ -710,7 +697,7 @@ async function selectGaleriaEquipo(eq) {
   fichasViewFicha.style.display = 'none';
   fichasViewCats.style.display = 'grid';
   
-  fichasViewCats.innerHTML = '<p style="color:#fff;text-align:center;width:100%;grid-column:1/-1;">Cargando categorías...</p>';
+  fichasViewCats.innerHTML = '<p class="vacio">Cargando categorías...</p>';
 
   const { data: inscripcionesEq } = await supabase
     .from('inscripciones_equipos')
@@ -721,12 +708,13 @@ async function selectGaleriaEquipo(eq) {
   const catsArray = [...new Set((inscripcionesEq || []).map(i => i.categoria))];
 
   if (catsArray.length === 0) {
-    fichasViewCats.innerHTML = '<p style="color:#fff;grid-column:1/-1;text-align:center;">No tiene categorías inscritas.</p>';
+    fichasViewCats.innerHTML = '<p class="vacio">No tiene categorías inscritas.</p>';
     return;
   }
   
   catsArray.sort().forEach(cat => {
-    const btn = document.createElement('div');
+    const btn = document.createElement('button');
+    btn.type = 'button';
     btn.className = 'cat-card';
     btn.innerText = cat;
     btn.addEventListener('click', () => selectGaleriaCategoria(cat));
@@ -745,10 +733,10 @@ function selectGaleriaCategoria(cat) {
   const fichaUrl = `https://uzyqpruqiqubwnqttnwf.supabase.co/storage/v1/object/public/fichas/${galeriaCurrentTeam.id}_${cat}.pdf`;
   
   const fichaBtn = document.createElement('a');
-  fichaBtn.className = 'btn-ficha-general';
+  fichaBtn.className = 'btn btn-main btn-ficha-general';
   fichaBtn.target = '_blank';
   fichaBtn.href = `../fichas/visor.html?v=2&file=${encodeURIComponent(fichaUrl)}`;
-  fichaBtn.innerText = '📄 VER FICHA FOTOGRÁFICA (PDF)';
+  fichaBtn.innerText = 'Ver ficha en PDF';
   fichasViewFicha.appendChild(fichaBtn);
 }
 
@@ -759,7 +747,7 @@ if (btnFichasBack) {
     } else if (galeriaCurrentView === 'categorias') {
       galeriaCurrentView = 'equipos';
       galeriaCurrentTeam = null;
-      fichasTitle.innerText = 'EQUIPOS';
+      fichasTitle.innerText = 'Equipos';
       btnFichasBack.style.display = 'none';
       fichasViewCats.style.display = 'none';
       fichasViewFicha.style.display = 'none';
